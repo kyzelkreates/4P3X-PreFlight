@@ -195,7 +195,7 @@ export function assessRelease(current, previous, options) {
   return {
     ...report,
     audit: apply5(current, previous, options, findings),
-    version: '5.0.0',
+    version: '5.1.0',
     verdict: findings.length ? 'REVIEW' : 'PASS',
     findings,
     policy: {
@@ -223,7 +223,7 @@ export function assessRelease(current, previous, options) {
 export function formatDiagnostic(report) {
   const count = n => Number.isSafeInteger(n) && n >= 0 ? String(n) : 'unknown';
   return [
-    '## 4P3X PreFlight™ 5.0.0 · Local review',
+    '## 4P3X PreFlight™ 5.1.0 · Local review',
     'Result: ' + (report.verdict === 'PASS' ? 'PASS' : 'REVIEW'),
     'Profile: ' + (['standard', 'website', 'offline', 'education', 'game', 'node', 'community'].includes(report.policy.profile) ? report.policy.profile : 'standard') + (report.policy.strict ? ' · Strict PWA' : ''),
     ...(report.audit ? [
