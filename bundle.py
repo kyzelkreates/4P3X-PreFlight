@@ -1,4 +1,4 @@
-# 4P3X PreFlight™ · 4P3X AI™ · Kyzel Kreates™ · MIT
+# 4P3X PreFlight™ · 4PEX AI™ · Kyzel Kreates™ · MIT
 """Build the offline file and installable PWA from a fixed list of source files."""
 import base64
 import hashlib
@@ -13,12 +13,13 @@ VERSION = json.loads((ROOT / "package.json").read_text())["version"]
 PREFIX = ROOT.parent / f"4P3X-PreFlight-v{VERSION}"
 MODULES = [
     "archive.mjs",
-    "workbench.mjs",
+    "workbench.mjs", "audit.mjs",
     "release.mjs",
     "read.mjs",
     "direct.mjs",
     "core.mjs",
     "policy.mjs",
+    "worker-source.mjs",
     "app.mjs",
 ]
 ASSETS = [
@@ -51,7 +52,7 @@ def build_offline():
     if "</script" in script.lower() or "</style" in style.lower():
         raise ValueError("Unsafe closing tag in inline content")
     policy = (
-        f"default-src 'none'; script-src 'sha256-{integrity(script)}'; "
+        f"default-src 'none'; worker-src blob:; script-src 'sha256-{integrity(script)}'; "
         f"style-src 'sha256-{integrity(style)}'; img-src blob:; "
         "connect-src https:; base-uri 'none'; form-action 'none'"
     )
@@ -84,9 +85,9 @@ def build_cli():
     )
     if "./web/" in entry:
         raise ValueError("Unexpected CLI dependency")
-    header = "#!/usr/bin/env node\n// Generated with bundle.py from review.mjs and web modules.\n"
+    header = "#!/usr/bin/env node\n// 4P3X PreFlight™ · 4PEX AI™ · Kyzel Kreates™ · MIT\n// Generated with bundle.py from review.mjs and web modules.\n"
     notice = "/*\n" + (ROOT / "LICENSE").read_text() + "*/\n"
-    modules = "\n".join(map(inline_module, ["archive.mjs", "workbench.mjs", "release.mjs"]))
+    modules = "\n".join(map(inline_module, ["archive.mjs", "workbench.mjs", "audit.mjs", "release.mjs"]))
     (ROOT / "4p3x-preflight.mjs").write_text(
         header
         + notice
@@ -99,7 +100,21 @@ def build_cli():
     (ROOT / "repocleaner.mjs").write_bytes((ROOT / "4p3x-preflight.mjs").read_bytes())
 
 
+
+def build_worker():
+    """Expose the worker as readable source for offline and hosted use."""
+    modules = ["archive.mjs", "workbench.mjs", "audit.mjs", "release.mjs"]
+    source = "\n".join(map(inline_module, modules)) + "\n" + (ROOT / "worker.src").read_text()
+    lines = json.dumps(source.splitlines(), ensure_ascii=False, indent=2)
+    (WEB / "worker-source.mjs").write_text(
+        "// 4P3X PreFlight™ · 4PEX AI™ · Kyzel Kreates™ · MIT\n"
+        "// Generated from worker.src and the shared review modules by bundle.py.\n"
+        + "export const workerCode5 = " + lines + ".join('\\n');\n"
+    )
+
+
 if __name__ == "__main__":
+    build_worker()
     build_cli()
     build_offline()
     build_pwa()

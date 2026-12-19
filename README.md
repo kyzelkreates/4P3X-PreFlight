@@ -1,14 +1,17 @@
-# 4P3X PreFlight™ CLI · v4.3.0 Community Edition
+# 4P3X PreFlight™ CLI · v5.0.0 Community Edition
 
 **Check a release ZIP before you ship it.** Run one file with Node.js 24. No installation, provider account, network request or extraction required. Free and MIT-licensed.
 
-[Download the standalone CLI](https://raw.githubusercontent.com/kyzelkreates/4P3X-PreFlight/main/4p3x-preflight.mjs) · [Inspect its source](./review.mjs) · [Test report](./VERIFICATION.md) · [Contribute](./CONTRIBUTING.md)
+[Download the standalone CLI](https://raw.githubusercontent.com/kyzelkreates/4P3X-PreFlight/main/4p3x-preflight.mjs) · [Inspect its source](./review.mjs) · [Test guide](./TEST-GUIDE.md) · [Contribute](./CONTRIBUTING.md)
 
-[Try the free demo](https://kyzelkreates.github.io/4P3X-PreFlight/) · [Downloads](https://github.com/kyzelkreates/4P3X-PreFlight/releases/tag/v4.3.0) · [Roadmap](ROADMAP.md) · [Discussions](https://github.com/kyzelkreates/4P3X-PreFlight/discussions)
+[Try the free demo](https://kyzelkreates.github.io/4P3X-PreFlight/) · [Downloads](https://github.com/kyzelkreates/4P3X-PreFlight/releases) · [Release guide](V5.md) · [Discussions](https://github.com/kyzelkreates/4P3X-PreFlight/discussions)
+
+## Review a build
+Open the supplied HTML, choose a ZIP and run a review. The new lab runs separately from the existing provider workspace.
 
 ## Moving from RepoCleaner v4.2
 
-4P3X PreFlight™ is the new name for RepoCleaner. This is the same free project. Update workflow references to `kyzelkreates/4P3X-PreFlight@v4.3.0`, bookmarks to the demo above and CLI scripts to `4p3x-preflight`. The npm package retains the `repocleaner` alias. Remove the previous global package before installing if its alias conflicts. The standalone legacy filename remains in the repository. Use the full command to avoid unrelated preflight tools.
+4P3X PreFlight™ is the new name for RepoCleaner. This is the same free project. Update workflow references to a reviewed commit, bookmarks to the demo above and CLI scripts to `4p3x-preflight`. The npm package retains the `repocleaner` alias. Remove the previous global package before installing if its alias conflicts. The standalone legacy filename remains in the repository. Use the full command to avoid unrelated preflight tools.
 
 Keep the same app origin and installation path to reuse local data. Before moving to another origin or opening a renamed offline file, export your encrypted vault and workspace from the old app and verify restoration in the new app. Keep the original until verified. The demo never requests keys. For VS Code, uninstall the old extension before installing the new VSIX and update custom command bindings.
 
@@ -18,13 +21,13 @@ The demo runs four synthetic ZIPs in your browser. Choose a missing script, a pr
 
 ## First check
 
-Save **4p3x-preflight.mjs** next to a ZIP. To try a known example, download the [4P3X PreFlight™ PWA ZIP](./4P3X-PreFlight-v4.3.0-PWA.zip) using GitHub's download button.
+Save **4p3x-preflight.mjs** next to a ZIP. To try a known example, download the [4P3X PreFlight™ PWA ZIP](./4P3X-PreFlight-v5.0.0-PWA.zip) using GitHub's download button.
 
 ```sh
-node 4p3x-preflight.mjs 4P3X-PreFlight-v4.3.0-PWA.zip --strict --text
+node 4p3x-preflight.mjs 4P3X-PreFlight-v5.0.0-PWA.zip --strict --text
 ```
 
-Expect **PASS** on the included ZIP. For your own archive, replace the filename. Remove `--text` to get machine-readable JSON. The output omits file names, contents, dependency names, hashes and local paths. Aggregate sizes can still identify a build.
+Expect **REVIEW** under strict mode because the optional DNS lookup contains a network reference. The offline shell has a separate runtime check. For your own archive, replace the filename. Remove `--text` to get machine-readable JSON. The output omits file names, contents, dependency names, hashes and local paths. Aggregate sizes can still identify a build.
 
 ## Share a diagnostic
 
@@ -35,17 +38,17 @@ Run `node 4p3x-preflight.mjs candidate.zip --strict --markdown > review.md` or p
 **npm** · Install the GitHub release tarball with Node 24. Verify downloads against [SHA256SUMS](SHA256SUMS). No registry account is needed.
 
 ```sh
-npm install --global --ignore-scripts https://github.com/kyzelkreates/4P3X-PreFlight/releases/download/v4.3.0/kyzelkreates-4p3x-preflight-4.3.0.tgz
+npm install --global --ignore-scripts ./kyzelkreates-4p3x-preflight-5.0.0.tgz
 4p3x-preflight candidate.zip --strict --text
 ```
 
-**VS Code** · Download the [desktop extension](https://github.com/kyzelkreates/4P3X-PreFlight/releases/download/v4.3.0/4P3X-PreFlight-v4.3.0.vsix) and follow the [VSIX guide](VSCODE.md).
+**VS Code** · Download the [desktop extension](https://github.com/kyzelkreates/4P3X-PreFlight/releases) and follow the [VSIX guide](VSCODE.md).
 
 **GitHub Actions** · Add this step after your build creates a ZIP inside the workspace. Use minimal job permissions, avoid secrets and pin the reviewed release to its full commit SHA for production.
 
 ```yaml
 - name: Check the release
-  uses: kyzelkreates/4P3X-PreFlight@v4.3.0
+  uses: ./ # local checkout of the reviewed action
   with:
     candidate: dist/site.zip
     strict: 'true'
@@ -68,7 +71,7 @@ node 4p3x-preflight.mjs candidate.zip baseline.zip --budget-kb 2500 --max-growth
 | --text | Human-readable output. JSON is the default. |
 | --budget-kb N | Limit expanded file contents to 1–12,000 decimal KB. Defaults to RC_BUDGET_KB or 5,000. |
 | --max-growth-kb N | Allow 0–12,000 KB of growth. Requires a baseline. |
-| --freeze-deps | Flag changes to root package.json dependency declarations or unreadable declarations. Requires a baseline. Lockfile changes alone do not trigger this check. |
+| --freeze-deps | Flag changes to root package.json dependency declarations or unreadable declarations. Requires a baseline. Includes supported lockfile changes and nested package declarations. |
 | --unwrap | Inspect the contents of one eligible outer project folder in each ZIP. |
 | --strict | Also flag static upload restrictions, manifest hints and project repair hints. Intended for built static PWAs. |
 
@@ -82,15 +85,15 @@ node 4p3x-preflight.mjs dist/site.zip --strict --budget-kb 3000 > review.json
 
 Let the job propagate the exit status. **0** means the selected checks passed. **1** means review is needed. **2** means an invalid input, malformed ZIP or usage error prevented the review. For 0 and 1 read JSON from stdout. Errors go to stderr. Never treat a missing report as a pass.
 
-**Limits** — ZIP32, stored or deflated entries, 600 entries, 13 MB compressed and 12 MB expanded. Pattern checks can miss credentials. A pass does not prove that a site works, a package is safe or a release should be deployed. Inspect the artefact and test in a browser.
+**Default limits** — ZIP32, stored or deflated entries, 600 entries, 13 MB compressed and 12 MB expanded. Pattern checks can miss credentials. A pass does not prove that a site works, a package is safe or a release should be deployed. Inspect the artefact and test in a browser.
 
 ## Prefer a browser?
 
-[Offline HTML](./4P3X-PreFlight-v4.3.0-Offline.html) · [Installable PWA package](./4P3X-PreFlight-v4.3.0-PWA.zip) · [Safety guide](./TEST-GUIDE.md)
+[Offline HTML](./4P3X-PreFlight-v5.0.0-Offline.html) · [Installable PWA package](./4P3X-PreFlight-v5.0.0-PWA.zip) · [Safety guide](./TEST-GUIDE.md)
 
 Open **Try two sample ZIPs**. The browser takes the baseline first, then the candidate, and builds a command with placeholder filenames in CLI order. It uses the same review rules as the standalone checker. Only the browser app offers optional provider connections.
 
-**4P3X AI™ · Created by Kyzel Kreates™**
+**4PEX AI™ · Created by Kyzel Kreates™**
 
 Download the HTML using GitHub's download button, then open the saved file in a browser. Start in Simulation. No account is required. Provider usage or hosting may carry separate charges.
 

@@ -1,4 +1,4 @@
-# 4P3X PreFlight™ · 4P3X AI™ · Kyzel Kreates™ · MIT
+# 4P3X PreFlight™ · 4PEX AI™ · Kyzel Kreates™ · MIT
 set -eu
 python bundle.py
 python community.py
@@ -15,3 +15,4 @@ python tests/studio.py
 STUDIO_WEB=1 python tests/studio.py
 python tests/v4.py
 python tests/demo.py
+python tests/lab.py

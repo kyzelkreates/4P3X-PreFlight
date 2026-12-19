@@ -1,4 +1,4 @@
-// 4P3X PreFlight™ · 4P3X AI™ · Kyzel Kreates™ · MIT
+// 4P3X PreFlight™ · 4PEX AI™ · Kyzel Kreates™ · MIT
 import { createServer } from 'node:http';
 import { readFile, appendFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
@@ -15,7 +15,7 @@ const origin = 'http://127.0.0.1:4173',
   assets = [
     'workbench.mjs',
     'release.mjs',
-    'archive.mjs',
+    'archive.mjs','audit.mjs','worker-source.mjs',
     'direct.mjs',
     'read.mjs',
     'index.html',
@@ -137,7 +137,7 @@ createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader(
     'Content-Security-Policy',
-    "default-src 'self'; img-src 'self' blob:; connect-src 'self' https: https://api.github.com https://gitlab.com https://api.bitbucket.org https://api.vercel.com https://api.netlify.com https://api.cloudflare.com https://api.render.com https://backboard.railway.com; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'",
+    "default-src 'self'; worker-src 'self' blob:; img-src 'self' blob:; connect-src 'self' https: https://api.github.com https://gitlab.com https://api.bitbucket.org https://api.vercel.com https://api.netlify.com https://api.cloudflare.com https://api.render.com https://backboard.railway.com; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'",
   );
   if (req.headers.host !== '127.0.0.1:4173') return send(403, 'Denied');
   if (req.url === '/control') {

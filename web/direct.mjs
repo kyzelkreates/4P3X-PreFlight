@@ -1,4 +1,4 @@
-// 4P3X PreFlight™ · 4P3X AI™ · Kyzel Kreates™ · MIT
+// 4P3X PreFlight™ · 4PEX AI™ · Kyzel Kreates™ · MIT
 import { enc, pair } from './read.mjs';
 export function command(c, r, a) {
   const id = enc(r.id),

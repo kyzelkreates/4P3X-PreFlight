@@ -1,10 +1,11 @@
 <!doctype html>
+<!-- 4P3X PreFlight™ · 4PEX AI™ · Kyzel Kreates™ · MIT -->
 <html lang="en-GB">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#10151b" />
-    <title>4P3X PreFlight™ • 4.3.0 Community Edition</title>
+    <title>4P3X PreFlight™ • 5.0.0 Community Edition</title>
     <link rel="manifest" href="./manifest.json" />
     <link rel="stylesheet" href="./style.css" />
     <script type="module" src="./app.mjs"></script>
@@ -12,11 +13,77 @@
   </head>
   <body>
     <header>
-      <b>4P3X PreFlight™ <small>4.3.0</small></b
-      ><button id="install" hidden>Install app</button><button id="vbutton">Vault</button
+      <b>4P3X PreFlight™ <small>5.0.0</small></b
+      ><button id="install" hidden>Install app</button>
+          <button id="vbutton">Vault</button
       ><span id="mode">Simulation</span>
     </header>
     <main>
+      <section id="studio5" aria-label="Release review">
+        <div class="sky5">
+         <div class="eyebrow5">COMMUNITY EDITION &nbsp; / &nbsp; RELEASE LAB</div>
+         <h1>Check your build<span>.</span></h1>
+         <p>Find release issues before you ship. Your ZIP stays on this device.</p>
+         <svg viewBox="0 0 340 210" aria-hidden="true">
+          <g fill="none" stroke="#39615e"><circle cx="187" cy="105" r="97"/><circle cx="187" cy="105" r="72"/><circle cx="187" cy="105" r="45"/><path d="M20 105H320M187 0V210M108 26L266 184M108 184L266 26"/></g>
+          <path d="M12 180Q100 175 180 110T324 21" stroke="#97efbe" stroke-width="2" stroke-dasharray="5 7" fill="none"/>
+          <g transform="translate(185 105) rotate(-37)" fill="#acffd8"><path d="M-55 -3L-42 -6L-25 -6L-39 -45L-29 -45L3 -7L37 -6Q64 0 37 6L3 7L-29 45L-39 45L-25 6L-42 6L-55 3Z"/><path d="M-42 0L-57 -17H-64L-59 0L-64 17H-57Z"/></g>
+          <circle cx="76" cy="169" r="5" fill="#ffca79"/><circle cx="291" cy="33" r="5" fill="#ae9aff"/>
+         </svg>
+        </div>
+        <div class="card5">
+         <div class="line"><h2>Release files</h2><button id="example5">Try sample comparison</button></div>
+         <div class="pair5">
+          <label>Candidate ZIP <small>New build</small><input id="candidate5" type="file" accept=".zip"></label>
+          <label>Baseline ZIP <small>Optional</small><input id="baseline5" type="file" accept=".zip"></label>
+         </div>
+         <div class="pair5 controls5">
+          <label>Review profile<select id="profile5"><option value="standard">Standard</option>
+            <option value="website">Static website</option>
+            <option value="offline">Offline PWA</option>
+            <option value="node">Node.js</option>
+            <option value="education">Education</option>
+            <option value="game">Browser game</option>
+            <option value="community">Open source</option>
+          </select></label>
+          <label>Expanded size limit (KB)<input id="limit5" type="number" value="5000" min="1"></label>
+         </div>
+         <details><summary>Custom rules &amp; desktop mode</summary>
+          <div class="line"><label><input type="checkbox" id="desktop5"> Large desktop ZIP</label>
+          <label><input id="unwrap5" type="checkbox"> Remove outer folder from working copy</label></div>
+          <p>Desktop only · up to 250 MB compressed, 500 MB expanded and 10,000 entries per ZIP. High memory use. Keep off on phones.</p>
+          <div class="pair5"><label>Trusted JSON policy<input type="file" accept=".json" id="config5"></label>
+          <label>Language for missing html lang<input id="lang5" placeholder="Optional, e.g. en-GB"></label></div>
+          <label>Policy rules<textarea rows="6" id="rules5" spellcheck="false">{}</textarea></label>
+          <small>Use required and forbidden arrays, growth in KB, or boolean freeze, offline, strict, assets, locks, noExternal and accessibility. The size field above sets budget.</small>
+          <button id="savePolicy5">Save policy</button>
+         </details>
+         <div class="line actions5"><button id="run5" class="primary5">Run review →</button>
+          <button id="reset5">Clear</button>
+          <button id="stop5" hidden>Cancel</button><small id="limits5">13 MB ZIP · 12 MB expanded · 600 entries</small></div>
+         <div role="status" id="status5"></div>
+        </div>
+        <div id="results5" hidden tabindex="-1">
+         <div class="card5">
+          <div class="line"><div><div class="eyebrow5" id="caption5"></div><h2 id="verdict5"></h2></div><span id="runtime5">Offline runtime · unverified</span></div>
+          <p id="reason5"></p>
+          <div id="diff5"></div>
+          <div id="stats5"></div>
+          <p id="deps5"></p>
+         </div>
+         <div class="card5"><h2>Repair centre</h2><div id="steps5"></div><button id="repair5" class="primary5">Apply preview &amp; recheck copy</button>
+          <button id="zip5" hidden>Download checked copy</button>
+         <details open><summary id="count5">Findings</summary><div id="issues5"></div></details></div>
+         <div class="card5"><h2>Release evidence</h2><p>Static results only. Browser behaviour, keyboard use and assistive technology need separate testing.</p>
+         <div class="line"><button id="public5">Redacted Markdown</button>
+          <button id="json5">Redacted JSON</button>
+          <button id="print5">Print / PDF</button></div>
+         <p>Private files can contain project names, paths and dependency details. Keep them local.</p>
+         <div class="line"><button id="evidence5">Private evidence ZIP</button>
+          <button id="sbom5">Private SBOM</button></div></div>
+        </div>
+      </section>
+      <div class="line"><h2>Workspace &amp; deployment</h2><small>Existing tools · separate from the release lab</small></div>
       <div id="guardian">
         <label
           >Guardian
@@ -53,10 +120,10 @@
           rel="noopener noreferrer"
           >Demo</a
         ><a
-          href="https://github.com/kyzelkreates/4P3X-PreFlight/releases/tag/v4.3.0"
+          href="https://github.com/kyzelkreates/4P3X-PreFlight/releases"
           target="_blank"
           rel="noopener noreferrer"
-          >Get tools</a
+          >Published releases</a
         ><a
           href="https://github.com/kyzelkreates/4P3X-PreFlight/discussions"
           target="_blank"
@@ -208,7 +275,8 @@
                 still identify a build.
               </p>
             </section>
-            <button id="plan4">Save repair plan</button><button id="docs4">Generate README</button>
+            <button id="plan4">Save repair plan</button>
+          <button id="docs4">Generate README</button>
             <h3>Recovery centre</h3>
             <label
               >Backup passphrase · 12+ characters<input
@@ -264,7 +332,8 @@
           </div>
           <button id="cost4">Add current service</button
           ><button id="compare4">Add alternative</button
-          ><button id="savings4">Monthly report</button><button id="wipe4">Reset figures</button>
+          ><button id="savings4">Monthly report</button>
+          <button id="wipe4">Reset figures</button>
           <pre id="money4"></pre>
         </div>
         <div id="proof4" hidden>
@@ -320,7 +389,8 @@
         <p id="status4" role="status"></p>
       </section>
       <div id="quick">
-        <button id="scan3">Scan all</button><button id="open3">Project tools</button
+        <button id="scan3">Scan all</button>
+          <button id="open3">Project tools</button
         ><button id="ask3">Commands</button>
       </div>
       <section hidden id="commands">
@@ -454,7 +524,8 @@
       </section>
       <div id="classic">
         <nav>
-          <button id="all">Inventory</button><button id="links">Connections</button
+          <button id="all">Inventory</button>
+          <button id="links">Connections</button
           ><button id="audit">Activity</button>
         </nav>
         <section id="tools">
@@ -514,7 +585,7 @@
             <option value="deployments">Vercel deployments</option>
             <option value="netlifySites">Netlify sites</option>
             <option value="netlifyDeploys">Netlify deploys</option></select
-          ><input type="file" id="file" accept=".json,application/json" />
+          ><input type="file" aria-label="Import inventory JSON" id="file" accept=".json,application/json" />
           <p>
             <button id="backup">Export inventory</button> <button id="logs">Export activity</button>
           </p>
@@ -522,7 +593,7 @@
         </details>
       </div>
       <footer>
-        4P3X AI™ · Kyzel Kreates™<br />Free &amp; open source · MIT<br />4P3X Guardian AI™ ·
+        4PEX AI™ · Kyzel Kreates™<br />Free &amp; open source · MIT<br />4P3X Guardian AI™ ·
         Local policy checks<br />Simulation and vault storage work offline. No queued live actions.
       </footer>
     </main>
@@ -584,7 +655,8 @@
         /></label>
         <p id="vroute"></p>
         <div class="line">
-          <button id="vtest">Test connection</button><button id="vsave">Save locally</button>
+          <button id="vtest">Test connection</button>
+          <button id="vsave">Save locally</button>
         </div>
       </div>
       <p role="status" id="vmsg"></p>
@@ -605,7 +677,8 @@
       ><label id="challenge"></label
       ><input id="answer" aria-labelledby="challenge" autocomplete="off" />
       <div class="line">
-        <button id="cancel">Cancel</button><button id="execute" disabled>Confirm</button>
+        <button id="cancel">Cancel</button>
+          <button id="execute" disabled>Confirm</button>
       </div>
     </dialog>
   </body>

@@ -1,4 +1,4 @@
-// 4P3X PreFlight™ · 4P3X AI™ · Kyzel Kreates™ · MIT
+// 4P3X PreFlight™ · 4PEX AI™ · Kyzel Kreates™ · MIT
 import {
   assessRelease,
   formatDiagnostic,
@@ -326,7 +326,7 @@ async function task(fn) {
   if (busy) return;
   busy = true;
   const jobEpoch = epoch;
-  const controls = [...document.querySelectorAll('main button:not(#panic),main select,main input')];
+  const controls = [...document.querySelectorAll('main button:not(#panic),main select,main input')].filter(x=>!x.closest('#studio5'));
   controls.forEach((x) => (x.disabled = true));
   try {
     await fn();
@@ -418,7 +418,17 @@ $('plan').onclick = () =>
       mode === 'Vault' ? 'LIVE · ' + targets[0].provider + ' · ' + action : mode + ' · ' + action;
     $('review').textContent = plan.targets
       .map((r) =>
-        [r.name, r.account, r.type, r.target, r.id, r.parent, r.repo, r.commit, impact(r, action)]
+        [
+          r.name,
+          r.account,
+          r.type,
+          r.target,
+          r.id,
+          r.parent,
+          r.repo,
+          r.commit,
+          impact(r, action)
+        ]
           .filter(Boolean)
           .join(' • '),
       )
@@ -1911,7 +1921,10 @@ bindStudioAction('diagnose3', () => {
     ],
     [/enoent|no such file/i, 'Check project root and output paths.'],
     [/out of memory|heap limit|killed/i, 'Check memory limits and build concurrency.'],
-    [/EACCES|forbidden|unauthorized|\b(401|403)\b/i, 'Check token scope and provider permissions.'],
+    [
+      /EACCES|forbidden|unauthorized|\b(401|403)\b/i,
+      'Check token scope and provider permissions.'
+    ],
     [/timed? ?out|ETIMEDOUT/i, 'Check external dependencies and build duration.'],
     [/ERESOLVE|peer dep/i, 'Resolve incompatible dependency versions.'],
     [/syntaxerror|unexpected token/i, 'Check syntax and runtime compatibility.'],
@@ -2873,3 +2886,264 @@ bindToolAction('scope4', async (ok) => {
   );
 });
 $('demo').click();
+
+import { workerCode5 } from './worker-source.mjs';
+import { policy5 } from './audit.mjs';
+
+function releaseLab5() {
+  let worker,
+    result,
+    sample = false,
+    revision = 0;
+  const text = (key, v) => $(key + '5').textContent = v;
+  const setBusy = b => {
+    $('run5').disabled = b;
+    $('stop5').hidden = !b;
+    $('repair5').disabled = b;
+  };
+  function clear() {
+    revision++;
+    worker?.terminate();
+    worker = null;
+    result = null;
+    setBusy(false);
+    $('results5').hidden = true;
+    for (const key of ['status', 'steps', 'issues', 'stats', 'deps', 'reason', 'diff']) text(key, '');
+  }
+  function config() {
+    const rules = JSON.parse($('rules5').value);
+    policy5(rules);
+    if ($('lang5').value && !/^[a-z]{2}(-[A-Z]{2})?$/.test($('lang5').value)) throw Error();
+    const p = policy5({
+      ...rules,
+      profile: $('profile5').value,
+      budget: $('limit5').valueAsNumber
+    });
+    if (!$('desktop5').checked && p.budget > 12000) throw Error();
+    return p;
+  }
+  function sampleZip(next) {
+    return pack([
+      makeTextFile('index.html', '<!doctype html><html><head><title>Harbour</title></head><body><h1>Harbour</h1><script src="app.js"><\/script>' + (next ? '<img src="pier.png">' : '') + '</body></html>'),
+      makeTextFile('app.js', next ? 'document.title="Harbour · Pier";' : 'document.title="Harbour";'),
+      makeTextFile('style.css', 'body{color:navy}'),
+      ...(next ? [makeTextFile('guide.txt', 'Pier walk')] : [])
+    ]);
+  }
+  function start(example) {
+    clear();
+    sample = example;
+    try {
+      const candidate = example ? sampleZip(true) : $('candidate5').files[0];
+      if (!candidate) {
+        text('status', 'Choose a candidate ZIP first.');
+        return;
+      }
+      const baseline = example ? sampleZip(false) : $('baseline5').files[0],
+        policy = example ? policy5({
+          profile: 'website',
+          accessibility: true
+        }) : config();
+      const url = URL.createObjectURL(new Blob([workerCode5], {
+        type: 'text/javascript'
+      }));
+      worker = new Worker(url);
+      URL.revokeObjectURL(url);
+      const ticket = revision;
+      worker.onerror = () => {
+        if (ticket === revision) {
+          clear();
+          text('status', 'Worker unavailable. Check browser support.');
+        }
+      };
+      worker.onmessage = ({
+        data
+      }) => {
+        if (ticket !== revision) return;
+        if (data.progress) {
+          text('status', data.progress);
+          return;
+        }
+        if (data.error) {
+          clear();
+          text('status', data.error);
+          return;
+        }
+        result = data;
+        setBusy(false);
+        render5();
+      };
+      setBusy(true);
+      text('status', 'Reading locally…');
+      worker.postMessage({
+        candidate,
+        baseline,
+        policy,
+        desktop: !example && $('desktop5').checked,
+        lang: example ? 'en-GB' : $('lang5').value,
+        unwrap: !example && $('unwrap5').checked
+      });
+    } catch {
+      clear();
+      text('status', 'Check policy JSON, language, size limit and browser support.');
+    }
+  }
+  function render5() {
+    const {
+      privateReport: r,
+      steps,
+      before,
+      stats,
+      zip,
+      sbom
+    } = result;
+    const q = r.report,
+      d = q.change;
+    text('status', zip ? 'Copy rechecked. Your original is unchanged.' : 'Review complete.');
+    text('caption', (sample ? 'HARBOUR SAMPLE' : 'LOCAL BUILD') + ' / ' + r.policy.profile.toUpperCase() + (zip ? ' / REPAIRED COPY' : ''));
+    text('verdict', q.verdict);
+    $('verdict5').classList.toggle('pass5', q.verdict === 'PASS');
+    text('reason', q.findings.join(' · ') || 'Selected static checks passed. See advisory findings below.');
+    text('diff', d ? d.added + ' added    /    ' + d.removed + ' removed    /    ' + d.modified + ' modified    /    ' + d.possibleMoves + ' possible moves' : 'No baseline selected');
+    const box = $('stats5');
+    box.replaceChildren();
+    const row = items => {
+      const line = node('div', '');
+      for (const item of items) line.append(node('span', item));
+      box.append(line);
+    };
+    row(['Metric', zip ? 'Original' : 'Baseline', zip ? 'Copy' : 'Candidate', 'Change']);
+    [
+      'Bytes',
+      'Files',
+      'Repeat bytes',
+      'Remote refs',
+      'Access hints',
+      'Privacy flags',
+      'Declared deps',
+      'Resolved deps',
+      'Repair hints',
+      'Manifest hints'
+    ].forEach((label, i) => {
+      const diff = before ? stats[i] - before[i] : 0;
+      row([
+        label,
+        before ? before[i].toLocaleString('en-GB') : '—',
+        stats[i].toLocaleString('en-GB'),
+        before ? (diff > 0 ? '+' : '') + diff.toLocaleString('en-GB') : '—'
+      ]);
+    });
+    const c = q.audit.changes;
+    text('deps', c ? ['declarations', 'lockfiles', 'resolved'].map(k => k + ' · ' + (c[k].added + c[k].removed + c[k].changed) + ' differences, ' + c[k].downgraded + ' downgrades').join('  /  ') : '');
+    text('steps', steps.length ? 'Preview changes to index.html' : zip ? 'Rechecked against the original. Clear to discard the copy.' : 'No automatic edits available. Check the guidance below.');
+    for (const [why, tag] of steps) $('steps5').append(node('p', why + '\n+ ' + tag));
+    $('repair5').hidden = !steps.length;
+    $('zip5').hidden = !zip;
+    $('sbom5').disabled = !sbom;
+    text('count', r.issues.length + ' local findings · includes advisories');
+    const list = $('issues5');
+    list.replaceChildren();
+    for (const [group, path, why, fix] of r.issues) {
+      const item = node('div', '');
+      item.append(node('b', group.toUpperCase() + '  ' + path), node('div', why), node('small', fix));
+      list.append(item);
+    }
+    $('results5').hidden = false;
+    $('results5').focus({
+      preventScroll: true
+    });
+    $('results5').scrollIntoView();
+  }
+  const markdown = () => formatDiagnostic(result.privateReport.report) + '\n\nSelected checks flagged: ' + (result.privateReport.report.findings.join(', ') || 'none') + '\nOffline runtime unverified. Manual checks outstanding.';
+  $('public5').onclick = () => downloadFile('review.md', new Blob([markdown()]));
+  $('json5').onclick = () => downloadFile('review.json', jsonBlob(result.privateReport.report));
+  $('print5').onclick = () => {
+    const out = node('pre', markdown());
+    out.id = 'pdf5';
+    document.body.append(out);
+    try {
+      window.print();
+    } finally {
+      out.remove();
+    }
+  };
+  $('sbom5').onclick = () => downloadFile('sbom.cdx.json', jsonBlob(result.sbom));
+  $('evidence5').onclick = () => downloadFile('private-evidence.zip', pack([
+    makeTextFile('private.json', JSON.stringify(result.privateReport, null, 2)),
+    makeTextFile('review.md', markdown()),
+    makeTextFile('redacted.json', JSON.stringify(result.privateReport.report, null, 2)),
+    ...(result.sbom ? [makeTextFile('sbom.cdx.json', JSON.stringify(result.sbom, null, 2))] : [])
+  ]));
+  $('savePolicy5').onclick = () => {
+    try {
+      const a = node('a', '');
+      a.download = 'preflight.config.json';
+      a.href = URL.createObjectURL(jsonBlob(config()));
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    } catch {
+      text('status', 'Invalid policy or budget.');
+    }
+  };
+  $('zip5').onclick = () => downloadFile('reviewed-copy.zip', result.zip);
+  $('repair5').onclick = () => {
+    setBusy(true);
+    $('results5').hidden = true;
+    text('status', 'Checking new copy…');
+    worker.postMessage({
+      repair: true
+    });
+  };
+  $('example5').onclick = () => start(true);
+  $('run5').onclick = () => start(false);
+  $('stop5').onclick = () => {
+    clear();
+    text('status', 'Cancelled.');
+  };
+  $('reset5').onclick = () => {
+    clear();
+    for (const id of ['candidate', 'baseline', 'lang', 'config']) $(id + '5').value = '';
+    $('rules5').value = '{}';
+    $('limit5').value = 5000;
+    $('profile5').value = 'standard';
+    $('unwrap5').checked = $('desktop5').checked = false;
+    limits();
+  };
+  $('panic').addEventListener('click', () => $('reset5').click());
+  for (const el of $('studio5').querySelectorAll('input,select,textarea')) el.addEventListener('input', clear);
+  function limits() {
+    text('limits', $('desktop5').checked ? 'Desktop · high memory' : '13 MB ZIP · 12 MB expanded · 600 entries');
+  }
+  $('desktop5').onchange = limits;
+  $('profile5').onchange = () => {
+    $('limit5').value = policy5({
+      profile: $('profile5').value
+    }).budget;
+    $('rules5').value = '{}';
+    $('config5').value = '';
+  };
+  $('config5').onchange = async () => {
+    const ticket = revision;
+    $('rules5').value = '';
+    try {
+      const file = $('config5').files[0];
+      if (file.size > 65536) throw Error();
+      const {
+        profile,
+        budget,
+        ...rest
+      } = policy5(JSON.parse(await file.text()));
+      if (ticket !== revision) return;
+      $('profile5').value = profile;
+      $('limit5').value = budget;
+      $('rules5').value = JSON.stringify(rest, null, 2);
+      text('status', 'Policy loaded. Changing profile resets rules.');
+    } catch {
+      if (ticket === revision) {
+        $('rules5').value = '';
+        text('status', 'Invalid policy. Select a new profile or correct the JSON.');
+      }
+    }
+  };
+}
+releaseLab5();

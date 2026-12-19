@@ -1,5 +1,5 @@
 {
-  "name": "4P3X PreFlight™ 4.3.0 Community Edition",
+  "name": "4P3X PreFlight™ 5.0.0 Community Edition",
   "short_name": "4P3X PreFlight™",
   "start_url": "./",
   "display": "standalone",
@@ -21,6 +21,6 @@
   ],
   "id": "./",
   "scope": "./",
-  "description": "Repository and deployment management with reviewed actions.",
+  "description": "Local release checks by 4PEX AI™ · Kyzel Kreates™.",
   "lang": "en-GB"
 }

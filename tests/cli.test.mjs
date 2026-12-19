@@ -1,4 +1,4 @@
-// 4P3X PreFlight™ · 4P3X AI™ · Kyzel Kreates™ · MIT
+// 4P3X PreFlight™ · 4PEX AI™ · Kyzel Kreates™ · MIT
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -27,7 +27,7 @@ function run(...args) {
 }
 test('standalone CLI in an empty project has help and version', () => {
   assert.match(run('--help').stdout, /--freeze-deps/);
-  assert.equal(run('-v').stdout.trim(), '4.3.0');
+  assert.equal(run('-v').stdout.trim(), '5.0.0');
 });
 for (const args of [
   ['--strict', '--strict', 'base.zip'],

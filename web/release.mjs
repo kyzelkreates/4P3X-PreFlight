@@ -1,35 +1,27 @@
-// 4P3X PreFlight™ · 4P3X AI™ · Kyzel Kreates™ · MIT
+// 4P3X PreFlight™ · 4PEX AI™ · Kyzel Kreates™ · MIT
 // All input is untrusted. Only counts and fixed labels enter the shareable report.
+import { audit5, apply5 } from './audit.mjs';
 import { inspectProject } from './workbench.mjs';
-
 const releaseText = new TextDecoder();
+
 export function projectRoot(files) {
   const prefix = files[0]?.name.split('/')[0];
-  if (
-    !prefix ||
-    !/^[a-z0-9_-][a-z0-9_. -]*$/i.test(prefix) ||
-    /^(credentials|id_rsa|api$|functions$|node_modules$|netlify$)/i.test(prefix) ||
-    !files.every((f) => f.name.startsWith(prefix + '/'))
-  )
-    return '';
+  if (!prefix || !/^[a-z0-9_-][a-z0-9_. -]*$/i.test(prefix) || /^(credentials|id_rsa|api$|functions$|node_modules$|netlify$)/i.test(prefix) || !files.every(f => f.name.startsWith(prefix + '/'))) return '';
   const root = prefix + '/';
-  return files.some((f) => ['index.html', 'package.json'].includes(f.name.slice(root.length)))
-    ? root
-    : '';
+  return files.some(f => ['index.html', 'package.json'].includes(f.name.slice(root.length))) ? root : '';
 }
+
 function packageDetails(files) {
-  const pkg = files.find((f) => f.name === 'package.json');
+  const pkg = files.find(f => f.name === 'package.json');
   const versions = new Map();
-  if (!pkg) return { versions, invalid: false };
+  if (!pkg) return {
+    versions,
+    invalid: false
+  };
   try {
     const data = JSON.parse(releaseText.decode(pkg.data));
     if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error();
-    for (const kind of [
-      'dependencies',
-      'devDependencies',
-      'optionalDependencies',
-      'peerDependencies',
-    ]) {
+    for (const kind of ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies']) {
       const section = data[kind];
       if (section === undefined) continue;
       if (!section || typeof section !== 'object' || Array.isArray(section)) throw Error();
@@ -38,17 +30,22 @@ function packageDetails(files) {
         versions.set(kind + ' / ' + key, value);
       }
     }
-    return { versions, invalid: false };
+    return {
+      versions,
+      invalid: false
+    };
   } catch {
-    return { versions: new Map(), invalid: true };
+    return {
+      versions: new Map(),
+      invalid: true
+    };
   }
 }
+
 function manifestChecks(files) {
-  const pages = new Map(files.map((f) => [f.name, f.data]));
+  const pages = new Map(files.map(f => [f.name, f.data]));
   const html = releaseText.decode(pages.get('index.html') || new Uint8Array());
-  const tag = [...html.matchAll(/<link\b[^>]{0,1500}>/gi)].find((m) =>
-    /\brel\s*=\s*["']?manifest\b/i.test(m[0]),
-  );
+  const tag = [...html.matchAll(/<link\b[^>]{0,1500}>/gi)].find(m => /\brel\s*=\s*["']?manifest\b/i.test(m[0]));
   const href = tag?.[0].match(/\bhref\s*=\s*["']([^"']+)["']/i)?.[1];
   if (!href) return ['No quoted manifest link found in root index.html'];
   const path = href.replace(/^(\.\/|\/)/, '').split(/[?#]/)[0];
@@ -60,37 +57,29 @@ function manifestChecks(files) {
     if (!spec.start_url) issues.push('Missing start URL');
     else {
       const route = new URL(spec.start_url, new URL(path, 'https://local.invalid/'));
-      if (
-        route.origin !== 'https://local.invalid' ||
-        !pages.has(route.pathname.slice(1).replace(/(^|\/)$/, '$1index.html'))
-      )
-        issues.push('Start URL not confirmed locally');
+      if (route.origin !== 'https://local.invalid' || !pages.has(route.pathname.slice(1).replace(/(^|\/)$/, '$1index.html'))) issues.push('Start URL not confirmed locally');
     }
     for (const size of ['192x192', '512x512']) {
-      if (
-        !Array.isArray(spec.icons) ||
-        !spec.icons.some((icon) => {
-          if (typeof icon?.src !== 'string' || !String(icon.sizes).split(/\s+/).includes(size))
-            return false;
-          const url = new URL(icon.src, new URL(path, 'https://local.invalid/'));
-          return (
-            url.origin === 'https://local.invalid' && pages.get(url.pathname.slice(1))?.length > 0
-          );
-        })
-      )
-        issues.push('Check local ' + size + ' icon');
+      if (!Array.isArray(spec.icons) || !spec.icons.some(icon => {
+        if (typeof icon?.src !== 'string' || !String(icon.sizes).split(/\s+/).includes(size)) return false;
+        const url = new URL(icon.src, new URL(path, 'https://local.invalid/'));
+        return url.origin === 'https://local.invalid' && pages.get(url.pathname.slice(1))?.length > 0;
+      })) issues.push('Check local ' + size + ' icon');
     }
     return issues;
   } catch {
     return ['Invalid manifest or URL'];
   }
 }
+
 export async function reviewCopy(original, unwrap = false) {
   const root = projectRoot(original);
-  const files =
-    unwrap && root ? original.map((f) => ({ ...f, name: f.name.slice(root.length) })) : original;
+  const files = unwrap && root ? original.map(f => ({
+    ...f,
+    name: f.name.slice(root.length)
+  })) : original;
   const report = await inspectProject(files);
-  const sizes = new Map(files.map((f) => [f.name, f.data.length]));
+  const sizes = new Map(files.map(f => [f.name, f.data.length]));
   const seen = new Set();
   let duplicateBytes = 0;
   for (const [name, hash] of report.paths) {
@@ -102,6 +91,7 @@ export async function reviewCopy(original, unwrap = false) {
   return {
     files,
     report,
+    audit: await audit5(files),
     root,
     unwrapped: !!root && unwrap,
     blocked,
@@ -109,22 +99,20 @@ export async function reviewCopy(original, unwrap = false) {
     packages: packageDetails(files),
     duplicateBytes,
     bytes: files.reduce((n, f) => n + f.data.length, 0),
-    largest: [...sizes].sort((a, b) => b[1] - a[1]).slice(0, 5),
+    largest: [...sizes].sort((a, b) => b[1] - a[1]).slice(0, 5)
   };
 }
+
 export function compareReleases(a, b) {
   const before = new Map(a.report.paths),
     after = new Map(b.report.paths);
   const missing = [...before].filter(([p]) => !after.has(p));
   const added = [...after].filter(([p]) => !before.has(p));
-  const changed = [...after]
-    .filter(([p, h]) => before.has(p) && before.get(p) !== h)
-    .map(([p]) => p);
+  const changed = [...after].filter(([p, h]) => before.has(p) && before.get(p) !== h).map(([p]) => p);
   const moves = [];
   for (const [old, h] of missing) {
     const hits = added.filter(([, hash]) => h === hash);
-    if (hits.length === 1 && missing.filter(([, hash]) => hash === h).length === 1)
-      moves.push(old + ' → ' + hits[0][0]);
+    if (hits.length === 1 && missing.filter(([, hash]) => hash === h).length === 1) moves.push(old + ' → ' + hits[0][0]);
   }
   const dependencies = [];
   if (!a.packages.invalid && !b.packages.invalid) {
@@ -143,29 +131,28 @@ export function compareReleases(a, b) {
     added: added.length,
     removed: missing.length,
     delta: b.bytes - a.bytes,
-    invalid: a.packages.invalid || b.packages.invalid,
+    invalid: a.packages.invalid || b.packages.invalid
   };
 }
+
 export function firstChange(a, b, path) {
   if (a.blocked.has(path) || b.blocked.has(path)) return 'Content hidden by privacy checks.';
-  const files = [a, b].map((x) => x.files.find((f) => f.name === path));
-  if (files.some((f) => !f || f.data.length > 120000 || f.data.includes(0)))
-    return 'Binary, missing or above 120 KB. Compare locally.';
-  const lines = files.map((f) => releaseText.decode(f.data).split(/\r?\n/));
+  const files = [a, b].map(x => x.files.find(f => f.name === path));
+  if (files.some(f => !f || f.data.length > 120000 || f.data.includes(0))) return 'Binary, missing or above 120 KB. Compare locally.';
+  const lines = files.map(f => releaseText.decode(f.data).split(/\r?\n/));
   let i = 0;
   while (i < lines[0].length && lines[0][i] === lines[1][i]) i++;
-  if (i === lines[0].length && i === lines[1].length)
-    return 'Only encoding or line endings differ.';
+  if (i === lines[0].length && i === lines[1].length) return 'Only encoding or line endings differ.';
   return [
     'First difference · line ' + (i + 1),
-    ...lines.map((l, k) => (k ? '+ ' : '− ') + (l[i] ?? '[end of file]').slice(0, 300)),
+    ...lines.map((l, k) => (k ? '+ ' : '− ') + (l[i] ?? '[end of file]').slice(0, 300))
   ].join('\n');
 }
+
 export function releaseSummary(copy, budgetKB, comparison) {
-  if (!Number.isInteger(budgetKB) || budgetKB < 1 || budgetKB > 12000)
-    throw Error('Choose a budget of 1–12,000 KB.');
+  if (!Number.isInteger(budgetKB) || budgetKB < 1 || budgetKB > (copy.desktop ? 500000 : 12000)) throw Error('Choose a budget of 1–12,000 KB.');
   return {
-    format: '4P3X PreFlight™ 4.3',
+    format: '4P3X PreFlight™ 5.0',
     files: copy.files.length,
     expandedBytes: copy.bytes,
     budgetKB,
@@ -176,22 +163,21 @@ export function releaseSummary(copy, budgetKB, comparison) {
     repairHints: copy.report.issues.length,
     invalidPackage: copy.packages.invalid,
     staticFilter: copy.report.eligible ? 'passed' : 'blocked',
-    ...(comparison
-      ? {
-          change: {
-            added: comparison.added,
-            removed: comparison.removed,
-            modified: comparison.changed.length,
-            possibleMoves: comparison.moves.length,
-            dependencies: comparison.invalid ? null : comparison.dependencies.length,
-            byteDelta: comparison.delta,
-          },
-        }
-      : {}),
+    ...(comparison ? {
+      change: {
+        added: comparison.added,
+        removed: comparison.removed,
+        modified: comparison.changed.length,
+        possibleMoves: comparison.moves.length,
+        dependencies: comparison.invalid ? null : comparison.dependencies.length,
+        byteDelta: comparison.delta
+      }
+    } : {})
   };
 }
 
 // Shared by the browser and CLI. Only fixed labels are returned for automation logs.
+
 export function assessRelease(current, previous, options) {
   const diff = previous ? compareReleases(previous, current) : null;
   const report = releaseSummary(current, options.budget, diff);
@@ -204,32 +190,53 @@ export function assessRelease(current, previous, options) {
     if (report.manifestHints) findings.push('manifest checks');
     if (report.repairHints) findings.push('project repair hints');
   }
-  if (options.growth !== null && diff.delta > options.growth * 1000)
-    findings.push('growth over budget');
-  if (options.freeze && (diff.invalid || diff.dependencies.length))
-    findings.push('dependency change or unreadable declarations');
+  if (options.growth != null && diff && diff.delta > options.growth * 1000) findings.push('growth over budget');
+  if (options.freeze && (!diff || diff.invalid || diff.dependencies.length)) findings.push('dependency change or unreadable declarations');
   return {
     ...report,
-    version: '4.3.0',
+    audit: apply5(current, previous, options, findings),
+    version: '5.0.0',
     verdict: findings.length ? 'REVIEW' : 'PASS',
     findings,
     policy: {
+      profile: ['standard', 'website', 'offline', 'education', 'game', 'node', 'community'].includes(options.profile) ? options.profile : 'standard',
+      checks: {
+        offline: !!(options.offline || options.strict),
+        assets: !!(options.strict || options.assets),
+        accessibility: !!options.accessibility,
+        locks: !!(options.locks || options.freeze),
+        network: !!(options.strict || options.offline || options.noExternal),
+        required: options.required?.length || 0,
+        forbidden: options.forbidden?.length || 0
+      },
       strict: !!options.strict,
       freezeDependencies: !!options.freeze,
       maxGrowthKB: options.growth,
       unwrapped: current.unwrapped,
-      baselineUnwrapped: previous?.unwrapped ?? false,
-    },
+      baselineUnwrapped: previous?.unwrapped ?? false
+    }
   };
 }
 
 // The allowlist below intentionally excludes paths, hashes, exact byte totals and user text.
+
 export function formatDiagnostic(report) {
-  const count = (n) => (Number.isSafeInteger(n) && n >= 0 ? String(n) : 'unknown');
+  const count = n => Number.isSafeInteger(n) && n >= 0 ? String(n) : 'unknown';
   return [
-    '## 4P3X PreFlight™ 4.3.0 · Local review',
+    '## 4P3X PreFlight™ 5.0.0 · Local review',
     'Result: ' + (report.verdict === 'PASS' ? 'PASS' : 'REVIEW'),
-    'Profile: ' + (report.policy.strict ? 'Strict PWA' : 'Standard'),
+    'Profile: ' + (['standard', 'website', 'offline', 'education', 'game', 'node', 'community'].includes(report.policy.profile) ? report.policy.profile : 'standard') + (report.policy.strict ? ' · Strict PWA' : ''),
+    ...(report.audit ? [
+    'Offline hints: ' + count(report.audit.groups.offline),
+    'Lockfile hints: ' + count(report.audit.groups.locks),
+    'Resolved packages: ' + count(report.audit.resolved)
+  ] : []),
+    ...(report.audit ? [
+    'Offline runtime: unverified',
+    'Asset checks: ' + count(report.audit.groups.assets),
+    'Accessibility hints: ' + count(report.audit.groups.accessibility),
+    'Remote references: ' + count(report.audit.groups.network)
+  ] : []),
     'Files: ' + count(report.files),
     'Privacy flags: ' + count(report.privacyFlags),
     'Manifest hints: ' + count(report.manifestHints),
@@ -237,14 +244,12 @@ export function formatDiagnostic(report) {
     'Over size budget: ' + (report.overBudget ? 'yes' : 'no'),
     'Package metadata invalid: ' + (report.invalidPackage ? 'yes' : 'no'),
     'Static filter: ' + (report.staticFilter === 'passed' ? 'passed' : 'blocked'),
-    ...(report.change
-      ? [
-          'Changed files: ' + count(report.change.modified),
-          'Dependency differences: ' + count(report.change.dependencies),
-          'Growth exceeded: ' + (report.findings.includes('growth over budget') ? 'yes' : 'no'),
-        ]
-      : []),
+    ...(report.change ? [
+    'Changed files: ' + count(report.change.modified),
+    'Dependency differences: ' + count(report.change.dependencies),
+    'Growth exceeded: ' + (report.findings.includes('growth over budget') ? 'yes' : 'no')
+  ] : []),
     '',
-    'Review before posting. Counts can identify unusual builds. No project files are attached.',
+    'Review before posting. Counts can identify unusual builds. No project files are attached.'
   ].join('\n');
 }
