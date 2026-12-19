@@ -20,8 +20,9 @@ Explain the change, add tests and list the checks you ran. Include offline and n
 
 ## Source layout and formatting
 
-Use the source in web/ for changes. The top-level HTML, ZIP and 4p3x-preflight.mjs are generated downloads. Edit review.mjs and web modules, then run python bundle.py before testing. Rebuild both with python bundle.py and copy the newly generated files from the parent directory when preparing a release. Bump the service worker cache name when changing cached assets.
+Use the source in web/ for changes. The top-level HTML, ZIP, web/worker-source.mjs and 4p3x-preflight.mjs are generated downloads. Edit review.mjs and web modules, then run python bundle.py before testing. Rebuild both with python bundle.py and copy the newly generated files from the parent directory when preparing a release. Bump the service worker cache name when changing cached assets.
 
+- worker.src handles background reviews. web/audit.mjs contains the policy, inventory and repair logic.
 - app.mjs coordinates inventory, the credential vault, approval flows and workbench views.
 - policy.mjs contains provider capabilities and Guardian checks.
 - read.mjs and direct.mjs handle provider requests and action construction.
@@ -39,4 +40,4 @@ Release review rules are in web/release.mjs. The CLI in review.mjs calls the sam
 
 ## Community builds
 
-See [the roadmap](ROADMAP.md) for starter tasks. Use synthetic examples. To build the npm archive and VSIX, put vsce 4.1.1 on PATH and run `sh package-community.sh`. Edit the demo templates and engine sources, then regenerate with `python bundle.py` and `python community.py`. Only the four synthetic ZIPs and the static demo belong in docs.
+Use synthetic examples. To build the npm archive and VSIX, put vsce 4.1.1 on PATH and run `sh package-community.sh`. Edit the demo templates and engine sources, then regenerate with `python bundle.py` and `python community.py`. Only the four synthetic ZIPs and the static demo belong in docs.

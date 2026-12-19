@@ -1,0 +1,113 @@
+// 4P3X PreFlight™ · 4PEX AI™ · Kyzel Kreates™ · MIT
+// Worker accepts data only. Imported archives never execute.
+let saved5;
+self.onmessage = async ({
+  data: m
+}) => {
+  try {
+    let {
+      candidate,
+      baseline,
+      policy,
+      desktop,
+      lang,
+      unwrap
+    } = m;
+    const check = async (blob, label) => {
+      const files = await unpack(blob, desktop, (i, n) => postMessage({
+        progress: label + ' · ' + i + ' / ' + n
+      }));
+      return {
+        ...(await reviewCopy(files, unwrap)),
+        desktop
+      };
+    };
+    let original = null,
+      history = [],
+      zip = null,
+      current,
+      previous;
+    if (m.repair) {
+      ({
+        current,
+        previous,
+        policy,
+        desktop,
+        lang,
+        unwrap,
+        candidate
+      } = saved5);
+      original = await digest(new Uint8Array(await candidate.arrayBuffer()));
+      history = repairs5(current, lang);
+      zip = pack(repairFiles5(current, lang));
+      unwrap = false;
+      previous = current;
+      candidate = zip;
+      current = await check(zip, 'Rechecking copy');
+    } else {
+      previous = baseline ? await check(baseline, 'Baseline') : null;
+      current = await check(candidate, 'Candidate');
+    }
+    const options = {
+      growth: null,
+      ...policy
+    };
+    if (!previous && (options.freeze || options.growth != null)) throw Error('Select a baseline for comparison rules.');
+    const report = assessRelease(current, previous, options);
+    const stats = c => [
+      c.bytes,
+      c.files.length,
+      c.duplicateBytes,
+      c.audit.network,
+      c.audit.issues.filter(x => x.group === 'accessibility').length,
+      c.blocked.size,
+      c.audit.deps.size,
+      c.audit.resolved.size,
+      c.report.issues.length,
+      c.manifest.length
+    ];
+    const issues = [
+      ...current.audit.issues.map(x => [x.group, x.path, x.why, x.fix]),
+      ...current.manifest.map(x => ['manifest', 'index.html', x, 'Check the manifest and referenced files']),
+      ...current.report.issues.map(x => ['project', '', x, 'Check the build output and file names']),
+      ...current.report.risks.map(() => ['privacy', '', 'Possible private material', 'Inspect locally before sharing'])
+    ];
+    if (current.blocked.size) for (const item of issues) {
+      item[1] = '';
+      item[2] = 'Details hidden by privacy checks';
+    }
+    const privateReport = {
+      baselineContentHash: previous?.report.hash ?? null,
+      created: new Date().toISOString(),
+      sha256: await digest(new Uint8Array(await candidate.arrayBuffer())),
+      original,
+      policy,
+      unwrap,
+      report,
+      history,
+      issues,
+      scope: 'Static review only. Browser, assistive technology, real device and deployment checks excluded.'
+    };
+    saved5 = {
+      current,
+      previous,
+      policy,
+      desktop,
+      lang,
+      unwrap,
+      candidate
+    };
+    postMessage({
+      privateReport,
+      stats: stats(current),
+      before: previous && stats(previous),
+      steps: m.repair || current.bytes > 12000000 ? [] : repairs5(current, lang),
+      zip,
+      sbom: current.blocked.size ? null : sbom5(current)
+    });
+  } catch (e) {
+    postMessage({
+      error: e.message === 'Select a baseline for comparison rules.' ? e.message : 'Cannot review this ZIP. Check format, file limits and policy. The original is unchanged.'
+    });
+  }
+};

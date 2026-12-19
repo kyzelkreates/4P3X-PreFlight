@@ -6,3 +6,23 @@ node_modules/
 __pycache__/
 .venv/
 results.txt
+
+# Local review and test output
+/evidence/
+/history/
+/screenshots/
+*.pdf
+*.map
+*.bak
+*.pem
+*.key
+*.vsix
+*.tgz
+*.private.json
+private.json
+private.cdx.json
+*private-evidence.zip
+*Red-Team.md
+*Source-and-Checks.zip
+*Source-and-Checks/
+/VERIFICATION.md

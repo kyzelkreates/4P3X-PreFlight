@@ -1,5 +1,5 @@
 #!/bin/sh
-# 4P3X PreFlight™ · 4P3X AI™ · Kyzel Kreates™ · MIT
+# 4P3X PreFlight™ · 4PEX AI™ · Kyzel Kreates™ · MIT
 set -eu
 python bundle.py
 python community.py
@@ -10,5 +10,5 @@ trap 'rm -rf "$build"' EXIT
 cp extension.json "$build/package.json"
 cp extension.cjs engine.cjs LICENSE "$build/"
 cp VSCODE.md "$build/README.md"
-out="$PWD/../4P3X-PreFlight-v4.3.0.vsix"
+out="$PWD/../4P3X-PreFlight-v5.0.0.vsix"
 (cd "$build" && vsce package --no-dependencies --allow-missing-repository --out "$out")

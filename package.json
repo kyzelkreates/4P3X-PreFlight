@@ -1,9 +1,9 @@
 {
   "name": "@kyzelkreates/4p3x-preflight",
   "license": "MIT",
-  "author": "Kyzel Kreates\u2122",
+  "author": "4PEX AI™ · Kyzel Kreates™",
   "description": "Offline release ZIP review for developers and continuous integration",
-  "version": "4.3.0",
+  "version": "5.0.0",
   "type": "module",
   "scripts": {
     "review": "node review.mjs",
