@@ -608,15 +608,21 @@ async function audit5(files) {
         prev = +m[1];
       }
       const labels = new Set([...t.matchAll(/<label\b[^>]*\bfor=["']([^"']+)/gi)].map(m => m[1]));
-      for (const [tag] of t.matchAll(/<(img|input|select|textarea)\b[^>]*>/gi)) {
+      let wrapped = false;
+      for (const [tag] of t.matchAll(/<\/?label\b[^>]*>|<(img|input|select|textarea)\b[^>]*>/gi)) {
+        if (/^<\/?label\b/i.test(tag)) {
+          wrapped = /^<label\b/i.test(tag) && !/\sfor\s*=/i.test(tag);
+          continue;
+        }
         if (/^<img/i.test(tag)) {
           if (!/\salt\s*=/i.test(tag)) add('accessibility', name, 'Image has no alt attribute', 'Describe it or mark decorative');
-        } else if (!/aria-label(ledby)?\s*=|type=["']?(hidden|submit|button)/i.test(tag) && !labels.has(tag.match(/\sid=["']([^"']+)/i)?.[1])) add('accessibility', name, 'Check field label', 'Confirm a visible associated label');
+        } else if (!wrapped && !/aria-label(ledby)?\s*=|type=["']?(hidden|submit|button)/i.test(tag) && !labels.has(tag.match(/\sid=["']([^"']+)/i)?.[1])) add('accessibility', name, 'Check field label', 'Confirm a visible associated label');
+        if (!/^<img/i.test(tag)) wrapped = false;
       }
       for (const [tag] of t.matchAll(/<button\b[^>]*>\s*<\/button>/gi)) if (!/aria-label/i.test(tag)) add('accessibility', name, 'Empty button', 'Provide an accessible name');
     }
     if (/\.(html?|css|[cm]?js)$/.test(name)) {
-      for (const m of t.matchAll(/(?:<(?:script|img|source|iframe|audio|video|link)\b[^>]{0,800}?\s(?:src|href)\s*=|url\(|\b(?:fetch|import)\s*\(|\bfrom\s+|@import\s*)\s*["']?((?:https?:)?\/\/[^"'\s)<>]+)/gi)) {
+      for (const m of t.matchAll(/(?:<(?:script|img|source|iframe|audio|video|link)\b[^>]{0,800}?\s(?:src|href)\s*=|<video\b[^>]{0,800}?\sposter\s*=|\b(?:new\s+(?:Worker|SharedWorker|EventSource)|importScripts)\s*\(|url\(|\b(?:fetch|import)\s*\(|\bfrom\s+|@import\s*)\s*["']?((?:https?:)?\/\/[^"'\s)<>]+)/gi)) {
         network++;
         add('network', name, 'Remote resource', 'Bundle locally or test a fallback');
       }
@@ -632,7 +638,7 @@ async function audit5(files) {
         }
       }
       if (/\.css$/.test(name)) {
-        for (const [, url] of t.matchAll(/url\(\s*([^\s"')]+)\s*\)/gi)) {
+        for (const [, url] of t.matchAll(/url\(\s*["']?([^\s"')]+)["']?\s*\)/gi)) {
           if (!/^(data:|#|https?:|\/\/)/.test(url) && !pages.has(local(url, name))) {
             add('assets', name, 'Missing CSS resource', 'Check path and letter case');
           }
@@ -770,6 +776,11 @@ function repairs5(copy, lang = '') {
   ]);
   if (!/<link\b[^>]*rel\s*=\s*["']?manifest/i.test(html) && copy.files.some(f => f.name === 'manifest.json')) steps.push(['Link existing manifest', '<link rel="manifest" href="./manifest.json">']);
   if (/^[a-z]{2}(-[A-Z]{2})?$/.test(lang) && /<html\s*>/i.test(html)) steps.push(['Set document language', '<html lang="' + lang + '">']);
+  // Insert last so the encoding declaration precedes other new metadata.
+  const head = html.match(/<head\b[^>]*>/i);
+  if (!/charset\s*=/i.test(html) && new TextEncoder().encode(html.slice(0, head.index + head[0].length)).length < 990) {
+    steps.push(['Declare UTF-8 encoding', '<meta charset="utf-8">']);
+  }
   return steps;
 }
 
@@ -984,7 +995,7 @@ function assessRelease(current, previous, options) {
   return {
     ...report,
     audit: apply5(current, previous, options, findings),
-    version: '5.0.0',
+    version: '5.1.0',
     verdict: findings.length ? 'REVIEW' : 'PASS',
     findings,
     policy: {
@@ -1012,7 +1023,7 @@ function assessRelease(current, previous, options) {
 function formatDiagnostic(report) {
   const count = n => Number.isSafeInteger(n) && n >= 0 ? String(n) : 'unknown';
   return [
-    '## 4P3X PreFlight™ 5.0.0 · Local review',
+    '## 4P3X PreFlight™ 5.1.0 · Local review',
     'Result: ' + (report.verdict === 'PASS' ? 'PASS' : 'REVIEW'),
     'Profile: ' + (['standard', 'website', 'offline', 'education', 'game', 'node', 'community'].includes(report.policy.profile) ? report.policy.profile : 'standard') + (report.policy.strict ? ' · Strict PWA' : ''),
     ...(report.audit ? [
@@ -1050,7 +1061,7 @@ import { open } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 
 
-const version = '5.0.0';
+const version = '5.1.0';
 const usage = 'node 4p3x-preflight.mjs candidate.zip [baseline.zip] [options]';
 const help = '4P3X PreFlight™ ' + version + ' · offline ZIP review\n\n' + usage + '\n' + [
   '  --config FILE          Explicit trusted JSON policy outside the candidate',
@@ -1069,7 +1080,7 @@ const help = '4P3X PreFlight™ ' + version + ' · offline ZIP review\n\n' + usa
   '',
   'Exit 0 = selected checks passed, 1 = findings, 2 = input or usage error.',
   'No extraction, network access or execution of project code.',
-  'Example: node 4p3x-preflight.mjs 4P3X-PreFlight-v5.0.0-PWA.zip --strict --text'
+  'Example: node 4p3x-preflight.mjs 4P3X-PreFlight-v5.1.0-PWA.zip --strict --text'
 ].join('\n');
 
 function integer(value, min, desktop = false) {
