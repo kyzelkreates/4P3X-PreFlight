@@ -58,9 +58,14 @@ def check(root, selector):
             }""")
             p.keyboard.press('Tab')
             result['firstTabFocus'] = p.evaluate('document.activeElement!==document.body')
-            p.wait_for_function('navigator.serviceWorker.controller!==null || navigator.serviceWorker.getRegistration().then(r=>!!r?.active)')
+            # Wait for activation without evaluating a string under the page CSP.
+            p.evaluate("""() => Promise.race([
+                navigator.serviceWorker.ready.then(() => true),
+                new Promise((_, reject) => setTimeout(() => reject(Error('Worker timeout')), 8000))
+            ])""")
             p.reload(wait_until='load')
-            p.wait_for_function('!!navigator.serviceWorker.controller')
+            if not p.evaluate('!!navigator.serviceWorker.controller'):
+                raise RuntimeError('Reload is outside service worker control')
             c.set_offline(True)
             response = p.reload(wait_until='load')
             p.locator(selector).first.wait_for(state='visible')
