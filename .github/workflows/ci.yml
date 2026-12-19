@@ -1,0 +1,41 @@
+# 4P3X PreFlight™ · 4PEX AI™ · Kyzel Kreates™ · MIT
+name: PreFlight checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare Chromium
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Build and run offline and mock tests
+        run: bash check.sh
+      - name: Install packaged extension in an isolated VS Code profile
+        run: |
+          curl -fsSL --retry 3 https://update.code.visualstudio.com/latest/linux-x64/stable -o "$RUNNER_TEMP/editor.tar.gz"
+          mkdir "$RUNNER_TEMP/editor"
+          tar -xzf "$RUNNER_TEMP/editor.tar.gz" -C "$RUNNER_TEMP/editor" --strip-components=1
+          editor="$RUNNER_TEMP/editor/bin/code"
+          profile=(--user-data-dir "$RUNNER_TEMP/profile" --extensions-dir "$RUNNER_TEMP/extensions")
+          version=$(node -p "require('./extension.json').version")
+          "$editor" "${profile[@]}" --install-extension "4P3X-PreFlight-v$version.vsix" --force
+          "$editor" "${profile[@]}" --list-extensions --show-versions | grep -Fxi "kyzelkreates.4p3x-preflight-community@$version"
