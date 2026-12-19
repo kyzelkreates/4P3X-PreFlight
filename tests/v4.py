@@ -13,7 +13,7 @@ with sync_playwright() as pw:
         page.goto(
             "http://127.0.0.1:4173/"
             if web
-            else pathlib.Path("../4P3X-PreFlight-v5.0.0-Offline.html").resolve().as_uri()
+            else pathlib.Path("../4P3X-PreFlight-v5.1.0-Offline.html").resolve().as_uri()
         )
         L = lambda x: page.locator("#" + x)
         click = lambda x: L(x).click()

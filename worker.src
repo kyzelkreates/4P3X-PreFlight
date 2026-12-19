@@ -13,6 +13,7 @@ self.onmessage = async ({
       lang,
       unwrap
     } = m;
+    if (!m.repair) saved5 = null;
     const check = async (blob, label) => {
       const files = await unpack(blob, desktop, (i, n) => postMessage({
         progress: label + ' · ' + i + ' / ' + n
@@ -88,24 +89,19 @@ self.onmessage = async ({
       issues,
       scope: 'Static review only. Browser, assistive technology, real device and deployment checks excluded.'
     };
-    saved5 = {
-      current,
-      previous,
-      policy,
-      desktop,
-      lang,
-      unwrap,
-      candidate
-    };
+    // Only a pending repair needs the candidate. Baselines can be released.
+    const steps = m.repair || current.bytes > 12000000 ? [] : repairs5(current, lang);
+    saved5 = steps.length ? { current, policy, desktop, lang, unwrap, candidate } : null;
     postMessage({
       privateReport,
       stats: stats(current),
       before: previous && stats(previous),
-      steps: m.repair || current.bytes > 12000000 ? [] : repairs5(current, lang),
+      steps,
       zip,
       sbom: current.blocked.size ? null : sbom5(current)
     });
   } catch (e) {
+    saved5 = null;
     postMessage({
       error: e.message === 'Select a baseline for comparison rules.' ? e.message : 'Cannot review this ZIP. Check format, file limits and policy. The original is unchanged.'
     });

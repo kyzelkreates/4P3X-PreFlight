@@ -1,3 +1,7 @@
+# 5.1.0 — Community & Reliability Update
+
+Adds a UTF-8 repair preview, remote poster and worker checks, quoted CSS paths and wrapped form labels. The review worker releases unneeded comparison data. Includes touch emulation, a demo tour and automated checks.
+
 # 5.0.0 — Community Edition
 
 Release lab, shared policy checks, runtime helper, repairs, workspace and lock comparisons, size profiles, accessibility, editor and CI improvements and evidence exports. See V5.md.

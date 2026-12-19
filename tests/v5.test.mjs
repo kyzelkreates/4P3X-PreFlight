@@ -117,7 +117,7 @@ test('Access hints are optional and coverage is explicit', async () => {
 test('Repair preview, recheck, preservation and privacy denial', async () => {
   const html = '<html><head></head></html>',
     a = await reviewCopy([file('index.html', html), file('manifest.json', '{}')]);
-  assert.equal(repairs5(a, 'en-GB').length, 3);
+  assert.equal(repairs5(a, 'en-GB').length, 4);
   const b = await reviewCopy(await unpack(pack(repairFiles5(a, 'en-GB'))));
   assert.equal(repairs5(b, 'en-GB').length, 0);
   assert.equal(new TextDecoder().decode(a.files[0].data), html);

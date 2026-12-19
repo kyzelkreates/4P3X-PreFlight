@@ -3,7 +3,7 @@
   "displayName": "4P3X PreFlight™ Community",
   "description": "Review a local release ZIP without running its contents or contacting a provider.",
   "publisher": "kyzelkreates",
-  "version": "5.0.0",
+  "version": "5.1.0",
   "license": "MIT",
   "engines": {
     "vscode": "^1.101.0"

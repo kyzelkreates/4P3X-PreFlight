@@ -6,7 +6,7 @@ import { open } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { unpack } from './web/archive.mjs';
 import { reviewCopy, assessRelease, formatDiagnostic } from './web/release.mjs';
-const version = '5.0.0';
+const version = '5.1.0';
 const usage = 'node review.mjs candidate.zip [baseline.zip] [options]';
 const help = '4P3X PreFlight™ ' + version + ' · offline ZIP review\n\n' + usage + '\n' + [
   '  --config FILE          Explicit trusted JSON policy outside the candidate',
@@ -25,7 +25,7 @@ const help = '4P3X PreFlight™ ' + version + ' · offline ZIP review\n\n' + usa
   '',
   'Exit 0 = selected checks passed, 1 = findings, 2 = input or usage error.',
   'No extraction, network access or execution of project code.',
-  'Example: node review.mjs 4P3X-PreFlight-v5.0.0-PWA.zip --strict --text'
+  'Example: node review.mjs 4P3X-PreFlight-v5.1.0-PWA.zip --strict --text'
 ].join('\n');
 
 function integer(value, min, desktop = false) {

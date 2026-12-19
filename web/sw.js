@@ -2,7 +2,7 @@
 // Cache only versioned, public app-shell assets; never cache imported inventory or reports.
 const scope = new URL(self.registration.scope);
 const prefix = 'repocleaner-shell-' + scope.pathname + '-';
-const cacheName = prefix + 'v5.0.0-community';
+const cacheName = prefix + 'v5.1.0-community';
 const paths = [
   './workbench.mjs',
   './release.mjs',

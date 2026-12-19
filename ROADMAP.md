@@ -10,3 +10,13 @@
 | Explore | Additional editor support | The editor and CLI agree on all four public samples. |
 
 [Find a first issue](https://github.com/kyzelkreates/4P3X-PreFlight/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or [discuss a use case](https://github.com/kyzelkreates/4P3X-PreFlight/discussions). See [contributing](CONTRIBUTING.md) before sharing examples. No paid tier, tracking pixel or account requirement for local checks.
+
+## Community work after 5.1
+
+Choose an [open task](https://github.com/kyzelkreates/4P3X-PreFlight/issues) and check for work in progress before starting.
+
+- Beginner — mobile onboarding, result hierarchy, keyboard walkthrough and clearer errors.
+- Intermediate — dependency fixtures, screen reader testing, Composer and offline diagnostics.
+- Advanced — lockfile parsing and browser compatibility automation.
+
+For Android testing, record the device, Android version and browser. Try the four samples, install the PWA from a trusted HTTPS origin, switch to aeroplane mode and reopen. Check repair and export with synthetic files. Report the first step that fails. Keep device identifiers and personal files private.

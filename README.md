@@ -1,4 +1,44 @@
-# 4P3X PreFlight™ CLI · v5.0.0 Community Edition
+![4P3X PreFlight™ • Review your release ZIP offline](docs/banner.svg)
+
+# 4P3X PreFlight™ CLI · v5.1.0 Community & Reliability Update
+
+## Get started in five minutes
+
+1. Open the [interactive demo](https://kyzelkreates.github.io/4P3X-PreFlight/) and select **Missing script**. The result shows REVIEW because the page needs `app.js`.
+2. Choose **Repaired** to see a passing sample. Save the ZIP and diagnostic to compare them locally.
+3. To try your own ZIP, download the [offline HTML](https://github.com/kyzelkreates/4P3X-PreFlight/releases/latest). Open it locally, choose a candidate, then run the review. Keep private reports on your device.
+4. Inspect each finding before making a copy. A pass covers only the selected static checks. Test the build on your target device too.
+
+| Before • missing script | After • complete sample |
+| --- | --- |
+| ![Missing app.js triggers REVIEW](docs/before.png) | ![The repaired example passes](docs/after.png) |
+
+<details>
+<summary>Watch the four examples</summary>
+
+![Missing script, private log, missing icon and repaired build](docs/tour.gif)
+
+</details>
+
+## Compatibility and release history
+
+| Route | Coverage |
+| --- | --- |
+| Offline HTML and PWA | Chromium keyboard, repair and offline reload checks |
+| Android | Pixel 5 and Galaxy S9+ touch emulation. Physical devices need confirmation |
+| CLI | Node.js 24, standalone and npm archive |
+| Desktop VS Code | Packaged checker tests and a Linux installation job. Manual editor use needs confirmation |
+| Safari, Firefox and assistive technology | Independent testing welcome |
+
+[Release history](CHANGELOG.md) · [Test runs](https://github.com/kyzelkreates/4P3X-PreFlight/actions) · [Roadmap](ROADMAP.md)
+
+## Contributors
+
+Thanks to the [author of pull request #3](https://github.com/kyzelkreates/4P3X-PreFlight/pull/3) for contributing regression coverage. See [all contributors](https://github.com/kyzelkreates/4P3X-PreFlight/graphs/contributors).
+
+Pick a [first issue](https://github.com/kyzelkreates/4P3X-PreFlight/issues?q=is%3Aopen+label%3A%22good+first+issue%22), suggest a feature or share [feedback](https://github.com/kyzelkreates/4P3X-PreFlight/discussions). Use synthetic examples only.
+
+## Tools
 
 **Check a release ZIP before you ship it.** Run one file with Node.js 24. No installation, provider account, network request or extraction required. Free and MIT-licensed.
 
@@ -21,10 +61,10 @@ The demo runs four synthetic ZIPs in your browser. Choose a missing script, a pr
 
 ## First check
 
-Save **4p3x-preflight.mjs** next to a ZIP. To try a known example, download the [4P3X PreFlight™ PWA ZIP](./4P3X-PreFlight-v5.0.0-PWA.zip) using GitHub's download button.
+Save **4p3x-preflight.mjs** next to a ZIP. To try a known example, download the [4P3X PreFlight™ PWA ZIP](./4P3X-PreFlight-v5.1.0-PWA.zip) using GitHub's download button.
 
 ```sh
-node 4p3x-preflight.mjs 4P3X-PreFlight-v5.0.0-PWA.zip --strict --text
+node 4p3x-preflight.mjs 4P3X-PreFlight-v5.1.0-PWA.zip --strict --text
 ```
 
 Expect **REVIEW** under strict mode because the optional DNS lookup contains a network reference. The offline shell has a separate runtime check. For your own archive, replace the filename. Remove `--text` to get machine-readable JSON. The output omits file names, contents, dependency names, hashes and local paths. Aggregate sizes can still identify a build.
@@ -38,7 +78,7 @@ Run `node 4p3x-preflight.mjs candidate.zip --strict --markdown > review.md` or p
 **npm** · Install the GitHub release tarball with Node 24. Verify downloads against [SHA256SUMS](SHA256SUMS). No registry account is needed.
 
 ```sh
-npm install --global --ignore-scripts ./kyzelkreates-4p3x-preflight-5.0.0.tgz
+npm install --global --ignore-scripts ./kyzelkreates-4p3x-preflight-5.1.0.tgz
 4p3x-preflight candidate.zip --strict --text
 ```
 
@@ -89,7 +129,7 @@ Let the job propagate the exit status. **0** means the selected checks passed. *
 
 ## Prefer a browser?
 
-[Offline HTML](./4P3X-PreFlight-v5.0.0-Offline.html) · [Installable PWA package](./4P3X-PreFlight-v5.0.0-PWA.zip) · [Safety guide](./TEST-GUIDE.md)
+[Offline HTML](./4P3X-PreFlight-v5.1.0-Offline.html) · [Installable PWA package](./4P3X-PreFlight-v5.1.0-PWA.zip) · [Safety guide](./TEST-GUIDE.md)
 
 Open **Try two sample ZIPs**. The browser takes the baseline first, then the candidate, and builds a command with placeholder filenames in CLI order. It uses the same review rules as the standalone checker. Only the browser app offers optional provider connections.
 

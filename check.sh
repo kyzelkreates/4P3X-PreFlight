@@ -16,3 +16,4 @@ STUDIO_WEB=1 python tests/studio.py
 python tests/v4.py
 python tests/demo.py
 python tests/lab.py
+python tests/mobile.py
