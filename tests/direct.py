@@ -4,7 +4,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os, zipfile, tempfile, threading, functools, json, urllib.parse, pathlib
 
 with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
-    zipfile.ZipFile("../4P3X-PreFlight-v5.0.0-PWA.zip").extractall(folder)
+    zipfile.ZipFile("../4P3X-PreFlight-v5.1.0-PWA.zip").extractall(folder)
 
     class Handler(SimpleHTTPRequestHandler):
         def log_message(self, *a):
@@ -77,7 +77,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
 
         ctx.route("**/*", route)
         page.goto(
-            pathlib.Path("../4P3X-PreFlight-v5.0.0-Offline.html").resolve().as_uri()
+            pathlib.Path("../4P3X-PreFlight-v5.1.0-Offline.html").resolve().as_uri()
             if file
             else "http://127.0.0.1:" + str(http.server_port)
         )
@@ -126,7 +126,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         assert writes == []
         plan(0, "Deploy")
         if not file:
-            page.screenshot(path="../4P3X-PreFlight-v5.0.0-Review.png")
+            page.screenshot(path="../4P3X-PreFlight-v5.1.0-Review.png")
         go()
         expect(l("notice")).to_contain_text("Unconfirmed")
         click("refresh")

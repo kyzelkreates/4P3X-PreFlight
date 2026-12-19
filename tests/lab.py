@@ -9,7 +9,7 @@ class Quiet(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
 with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
-    zipfile.ZipFile('../4P3X-PreFlight-v5.0.0-PWA.zip').extractall(root)
+    zipfile.ZipFile('../4P3X-PreFlight-v5.1.0-PWA.zip').extractall(root)
     http = ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=root))
     threading.Thread(target=http.serve_forever, daemon=True).start()
     browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
@@ -19,7 +19,7 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
         page.set_default_timeout(6500)
         errors = []
         page.on('pageerror', lambda e: errors.append(str(e)))
-        page.goto('http://127.0.0.1:%s/' % http.server_port if web else Path('../4P3X-PreFlight-v5.0.0-Offline.html').resolve().as_uri())
+        page.goto('http://127.0.0.1:%s/' % http.server_port if web else Path('../4P3X-PreFlight-v5.1.0-Offline.html').resolve().as_uri())
         if web:
             page.evaluate('navigator.serviceWorker.ready.then(()=>true)')
             ctx.set_offline(True)
