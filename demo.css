@@ -1,4 +1,4 @@
-/* 4P3X PreFlight™ · 4PEX AI™ · Kyzel Kreates™ · MIT */
+/* 4P3X PreFlight™ · 4P3X AI™ · Kyzel Kreates™ · MIT */
 * {
   box-sizing: border-box;
 }
@@ -128,4 +128,36 @@ footer {
 }
 section button {
   margin: 4px 0;
+}
+
+#summary {
+  margin: 4px 0;
+  color: #ffc27e;
+  font-weight: 700;
+}
+#summary:empty {
+  display: none;
+}
+section {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px), (max-height: 720px) {
+  header { padding: 10px 0; }
+  header strong { font-size: 17px; }
+  .kicker { margin: 12px 0 0; }
+  h1 { font-size: 34px; margin: 8px 0; }
+  main > p { margin: 8px 0; }
+  #choices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 14px 0;
+  }
+  #choices button { padding: 6px; }
+  section { padding: 12px; }
+  .row { gap: 4px; }
+  h2 { font-size: 16px; }
+  #stats { gap: 6px; margin: 10px 0; }
+  #stats div { padding: 6px; }
+  ul { margin-top: 4px; }
 }

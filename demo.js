@@ -1,4 +1,4 @@
-// 4P3X PreFlight™ · 4PEX AI™ · Kyzel Kreates™ · MIT
+// 4P3X PreFlight™ · 4P3X AI™ · Kyzel Kreates™ · MIT
 // Public demo uses built-in fixtures only. There is no vault, provider client or file picker.
 const byId = (id) => document.getElementById(id);
 const labels = ['Missing script', 'Private sidecar', 'Broken manifest', 'Repaired'];
@@ -17,6 +17,9 @@ async function choose(index) {
   current = null;
   for (const [i, button] of [...byId('choices').children].entries())
     button.setAttribute('aria-pressed', String(index === i));
+  for (const id of ['summary', 'stats', 'detailTitle', 'reasons', 'command', 'sample'])
+    byId(id).replaceChildren();
+  byId('result').className = '';
   byId('result').textContent = 'Checking…';
   byId('download').disabled = byId('report').disabled = true;
   try {
@@ -30,7 +33,17 @@ async function choose(index) {
     byId('sample').textContent = name;
     byId('result').textContent = report.verdict;
     byId('result').className = report.verdict === 'PASS' ? '' : 'warn';
-    byId('stats').replaceChildren();
+    const passed = report.verdict === 'PASS';
+    byId('detailTitle').textContent = passed ? 'What passed' : 'What to review';
+    if (!passed) {
+      // Only summarise the built-in sample findings. Keep full details below.
+      if (report.privacyFlags) byId('summary').textContent = 'Private file detected';
+      else if (copy.report.issues.some((issue) => issue.endsWith('→ app.js')))
+        byId('summary').textContent = 'Missing app.js';
+      else if (copy.manifest.some((hint) => hint.includes('512x512')))
+        byId('summary').textContent = 'Missing 512 × 512 icon';
+      else byId('summary').textContent = 'Check the findings below';
+    }
     for (const [value, label] of [
       [report.files, 'Files'],
       [report.privacyFlags, 'Privacy flags'],
@@ -49,7 +62,7 @@ async function choose(index) {
         (x) => 'Exclude ' + x + ' before sharing. This example contains dummy data.',
       ),
     ];
-    if (!notes.length)
+    if (passed && !notes.length)
       notes.push('The sample passed all selected checks. Verify real device behaviour separately.');
     byId('reasons').replaceChildren(
       ...notes.map((note) => {

@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 4P3X PreFlight™ · 4PEX AI™ · Kyzel Kreates™ · MIT -->
+<!-- 4P3X PreFlight™ · 4P3X AI™ · Kyzel Kreates™ · MIT -->
 <html lang="en-GB">
   <head>
     <meta charset="utf-8" />
@@ -13,12 +13,11 @@
   </head>
   <body>
     <main>
-      <header><strong>◈ 4P3X PreFlight™</strong><span>5.1.0 · Community</span></header>
+      <header><strong>◈ 4P3X PreFlight™</strong><span>Demo · 7.0.4</span></header>
       <p class="kicker">RELEASE CHECKER &nbsp; / &nbsp; INTERACTIVE DEMO</p>
       <h1>Would you ship<br />this build?</h1>
       <p>
-        Try a broken project, then check the repaired version. The samples run through the same
-        local checks as the CLI. No account or upload needed.
+        Choose a sample, then try Repaired. Checks run locally without an account or upload.
       </p>
       <div id="choices" role="group" aria-label="Sample projects"></div>
       <section aria-live="polite">
@@ -26,11 +25,12 @@
           <h2 id="sample"></h2>
           <b id="result">Checking…</b>
         </div>
+        <p id="summary"></p>
         <div id="stats"></div>
-        <h3>What to review</h3>
+        <h3 id="detailTitle">What to review</h3>
         <ul id="reasons"></ul>
         <pre id="command"></pre>
-        <button id="download">Save sample ZIP</button> <button id="report">Save diagnostic</button>
+        <button id="download" disabled>Save sample ZIP</button> <button id="report" disabled>Save diagnostic</button>
       </section>
       <p>
         Run the example command with the standalone CLI and Node 24. A pass only covers these static
@@ -44,7 +44,7 @@
         <a href="https://github.com/kyzelkreates/4P3X-PreFlight/discussions"
           >Join the discussion ↗</a
         >
-        <p>Kyzel Kreates™ · 4PEX AI™ · MIT</p>
+        <p>4P3X AI™ · Kyzel Kreates™ · MIT</p>
       </footer>
     </main>
     <script>
