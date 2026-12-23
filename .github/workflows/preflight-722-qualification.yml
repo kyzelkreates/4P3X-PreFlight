@@ -1,0 +1,42 @@
+# 4P3X PreFlight™ · 4P3X AI™ · Kyzel Kreates™ · MIT
+name: PreFlight 7.2.2 RC1 qualification
+on:
+  push:
+    branches: [release/v7.2.2-rc.1]
+    paths:
+      - .github/workflows/preflight-722-qualification.yml
+      - 4P3X-PreFlight-v7.2.2-Source.zip
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify and extract the exact published candidate
+        run: |
+          echo '1b1e1366a8e2d05c5933b4d53e0b75dabee63b61cf7126263f4ace5057c999c6  4P3X-PreFlight-v7.2.2-Source.zip' | sha256sum -c -
+          mkdir candidate
+          unzip -q 4P3X-PreFlight-v7.2.2-Source.zip -d candidate
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Install pinned browser test tooling
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Run candidate tests (no live accounts or credentials)
+        working-directory: candidate
+        run: sh check.sh --browser
+      - name: Compare rebuilt production artefacts to public digests
+        working-directory: candidate
+        run: |
+          echo 'ad3b04c316263549c8546423278a5787737bb2adac4cc0fff8e703fe037436ce  4P3X-PreFlight-v7.2.2-Branded-Offline.html' | sha256sum -c -
+          echo 'd19563f111dee886a794d7831589a407d2a52564b05da40124d9ecdfbb7b2c4c  4P3X-PreFlight-v7.2.2-PWA.zip' | sha256sum -c -
+          echo '9b5f7d084c3adba7e6240ea4d3ca946cb5de8b33906fdd2539bf4fea5f3b8080  4p3x-preflight.mjs' | sha256sum -c -
