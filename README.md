@@ -2,6 +2,14 @@
 
 # 4P3X PreFlight™ CLI · v5.1.0 Community & Reliability Update
 
+## Current public release candidate: v7.2.2 RC1
+
+[Download the v7.2.2 release candidate](https://github.com/kyzelkreates/4P3X-PreFlight/releases/tag/v7.2.2-rc.1) · [Candidate source checkpoint](https://github.com/kyzelkreates/4P3X-PreFlight/commit/a00f51dd1b72a6b145919e82a1c7a733435c11cf) · [Community feedback](https://github.com/kyzelkreates/4P3X-PreFlight/discussions/16)
+
+The free MIT candidate includes the Command Centre, ten rule-based review agents, guarded copy repair, offline HTML, PWA, CLI and editor source. 279 automated tests and 41 package checks passed locally. Physical-device qualification and hosted checks for this candidate remain outstanding. Use the named Source.zip on the release page; GitHub’s automatic tag archives refer to the older main checkpoint. The stable release and main application code remain unchanged; the historical guide below describes earlier versions.
+
+Built by **4P3X AI™ / Kyzel Kreates™**, with 4P3X Guardian AI™ safeguards.
+
 ## Get started in five minutes
 
 1. Open the [interactive demo](https://kyzelkreates.github.io/4P3X-PreFlight/) and select **Missing script**. The result shows REVIEW because the page needs `app.js`.
@@ -133,7 +141,7 @@ Let the job propagate the exit status. **0** means the selected checks passed. *
 
 Open **Try two sample ZIPs**. The browser takes the baseline first, then the candidate, and builds a command with placeholder filenames in CLI order. It uses the same review rules as the standalone checker. Only the browser app offers optional provider connections.
 
-**4PEX AI™ · Created by Kyzel Kreates™**
+**4P3X AI™ · Created by Kyzel Kreates™**
 
 Download the HTML using GitHub's download button, then open the saved file in a browser. Start in Simulation. No account is required. Provider usage or hosting may carry separate charges.
 
