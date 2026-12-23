@@ -38,17 +38,25 @@ jobs:
           unzip -p "$RUNNER_TEMP/preflight-7.2.2.vsix" extension/engine.cjs | cmp - engine.cjs
           unzip -p "$RUNNER_TEMP/preflight-7.2.2.vsix" extension/extension.cjs | cmp - extension.cjs
           sha256sum "$RUNNER_TEMP/preflight-7.2.2.vsix"
-      - name: Install VSIX into disposable VS Code 1.101.0 profile
+      - name: Install signed VS Code package into disposable runner
         run: |
           set -eu
-          curl -fsSL --retry 3 https://update.code.visualstudio.com/1.101.0/linux-x64/stable -o "$RUNNER_TEMP/editor.tar.gz"
-          mkdir "$RUNNER_TEMP/editor" "$RUNNER_TEMP/profile" "$RUNNER_TEMP/extensions" "$RUNNER_TEMP/test-extension" "$RUNNER_TEMP/test-workspace"
-          tar -xzf "$RUNNER_TEMP/editor.tar.gz" -C "$RUNNER_TEMP/editor" --strip-components=1
+          curl -fsSL --retry 3 https://packages.microsoft.com/keys/microsoft.asc -o "$RUNNER_TEMP/microsoft.asc"
+          fingerprint=$(gpg --batch --show-keys --with-colons "$RUNNER_TEMP/microsoft.asc" | awk -F: '$1 == "fpr" { print $10; exit }')
+          test "$fingerprint" = BC528686B50D79E339D3721CEB3E94ADBE1229CF
+          gpg --batch --dearmor --output "$RUNNER_TEMP/microsoft.gpg" "$RUNNER_TEMP/microsoft.asc"
+          sudo install -m 0644 "$RUNNER_TEMP/microsoft.gpg" /usr/share/keyrings/preflight-vscode.gpg
+          printf '%s\n' 'deb [arch=amd64 signed-by=/usr/share/keyrings/preflight-vscode.gpg] https://packages.microsoft.com/repos/code stable main' | sudo tee /etc/apt/sources.list.d/preflight-vscode.list > /dev/null
+          sudo apt-get update -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/preflight-vscode.list -o Dir::Etc::sourceparts=- -o APT::Get::List-Cleanup=0
+          apt-cache policy code
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends code
+          code --version
+          stat -c 'Sandbox helper ownership and mode: %U %a' /usr/share/code/chrome-sandbox
+          mkdir "$RUNNER_TEMP/profile" "$RUNNER_TEMP/extensions" "$RUNNER_TEMP/test-extension" "$RUNNER_TEMP/test-workspace"
           mkdir -p "$RUNNER_TEMP/profile/User"
           printf '%s\n' '{"telemetry.telemetryLevel":"off","update.mode":"none","extensions.autoUpdate":false,"extensions.autoCheckUpdates":false}' > "$RUNNER_TEMP/profile/User/settings.json"
-          "$RUNNER_TEMP/editor/bin/code" --version
-          "$RUNNER_TEMP/editor/bin/code" --user-data-dir "$RUNNER_TEMP/profile" --extensions-dir "$RUNNER_TEMP/extensions" --install-extension "$RUNNER_TEMP/preflight-7.2.2.vsix"
-          "$RUNNER_TEMP/editor/bin/code" --user-data-dir "$RUNNER_TEMP/profile" --extensions-dir "$RUNNER_TEMP/extensions" --list-extensions --show-versions | grep -Fxi 'kyzelkreates.4p3x-preflight-community@7.2.2'
+          code --user-data-dir "$RUNNER_TEMP/profile" --extensions-dir "$RUNNER_TEMP/extensions" --install-extension "$RUNNER_TEMP/preflight-7.2.2.vsix"
+          code --user-data-dir "$RUNNER_TEMP/profile" --extensions-dir "$RUNNER_TEMP/extensions" --list-extensions --show-versions | grep -Fxi 'kyzelkreates.4p3x-preflight-community@7.2.2'
       - name: Activate and test installed package in real extension host
         run: |
           set -eu
@@ -88,5 +96,5 @@ jobs:
             await fs.writeFile(path.join(root, 'editor-qualification-passed'), '7.2.2\n', {flag:'wx'});
           };
           JS
-          xvfb-run -a "$RUNNER_TEMP/editor/code" --user-data-dir "$RUNNER_TEMP/profile" --extensions-dir "$RUNNER_TEMP/extensions" --disable-updates --skip-welcome --skip-release-notes --disable-workspace-trust --extensionDevelopmentPath="$RUNNER_TEMP/test-extension" --extensionTestsPath="$RUNNER_TEMP/test-extension/test.cjs" "$RUNNER_TEMP/test-workspace"
+          xvfb-run -a /usr/share/code/code --user-data-dir "$RUNNER_TEMP/profile" --extensions-dir "$RUNNER_TEMP/extensions" --disable-updates --skip-welcome --skip-release-notes --disable-workspace-trust --extensionDevelopmentPath="$RUNNER_TEMP/test-extension" --extensionTestsPath="$RUNNER_TEMP/test-extension/test.cjs" "$RUNNER_TEMP/test-workspace"
           test "$(cat "$RUNNER_TEMP/editor-qualification-passed")" = '7.2.2'
