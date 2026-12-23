@@ -11,9 +11,14 @@ static asset and declared-licence checks, declarative rules and redacted release
 ten existing deterministic review specialists, guarded copy repair, repository recovery and local vault.
 The specialists are rule-based, not LLMs. No automatic provider changes.
 
-Verification: 279/279 local Node static/VM tests, 41/41 artefact checks; ten Python source/test
-files compile. Fresh build of HTML/PWA/CLI byte-identical. Device, installed PWA, real VSIX,
-live provider and hosted CI qualification pending. Not production-certified.
-No npm registry release or installable VSIX is claimed.
-See release notes, CHECKS.md inside Source.zip, and Discussion #16 for feedback.
-Keep all private data and credentials out of diagnostics; use disposable projects.
+## Verification
+
+The original archive passed 279 Node tests and 41 package checks. The HTML, PWA and CLI rebuilds matched byte for byte. [Hosted browser tests](https://github.com/kyzelkreates/4P3X-PreFlight/actions/runs/51444537763) passed after a test harness correction.
+
+[Editor CI on Linux](https://github.com/kyzelkreates/4P3X-PreFlight/actions/runs/51457379198) applied the [packaging patch](https://github.com/kyzelkreates/4P3X-PreFlight/commit/ef35202a6c9d7fc0559b061b117c74f8758f5d2f) to the verified RC1 source. All 280 Node tests and 11 archive validation cases passed. The workflow checked the VSIX contents, installed the extension in VS Code, verified activation and five registered commands, then checked four sample verdicts and four invalid inputs. The VSIX is a temporary CI artefact. The release includes editor source only.
+
+The packaging changes are separate from the original [RC1 downloads](https://github.com/kyzelkreates/4P3X-PreFlight/releases/tag/v7.2.2-rc.1). Physical device testing, installed PWA restart, desktop file-picker interaction and live provider checks remain open. The npm tarball is for local installation.
+
+## Help test RC1
+
+[Try the device kit](https://github.com/kyzelkreates/4P3X-PreFlight/releases/download/v7.2.2-rc.1/4P3X-PreFlight-v7.2.2-Device-Test.zip) on a phone or tablet. Extract it, open the HTML file and choose **Offline PWA**. The fixed ZIP should show **PASS**. The missing script, private file and broken manifest samples should each show **REVIEW**. [Tell us what you saw](https://github.com/kyzelkreates/4P3X-PreFlight/discussions/16) with your browser, device and sample name. Please leave out private files and credentials.
