@@ -1,0 +1,201 @@
+--- a/extension.json
++++ b/extension.json
+@@ -10,6 +10,7 @@
+   },
+   "categories": ["Other"],
+   "main": "./extension.cjs",
++  "files": ["engine.cjs", "extension.cjs", "README.md", "LICENSE"],
+   "repository": {
+     "type": "git",
+     "url": "https://github.com/kyzelkreates/4P3X-PreFlight.git"
+--- a/.github/workflows/intelligence-ci.yml
++++ b/.github/workflows/intelligence-ci.yml
+@@ -10,12 +10,13 @@
+     runs-on: ubuntu-latest
+     timeout-minutes: 20
+     steps:
+-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
++      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+         with:
+           persist-credentials: false
+-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
++      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+         with:
+           node-version: '24'
++          package-manager-cache: false
+       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+         with:
+           python-version: '3.11'
+--- a/check.sh
++++ b/check.sh
+@@ -7,6 +7,7 @@
+ python3 build-distribution.py
+ for file in web/*.mjs *.cjs 4p3x-preflight.mjs review.mjs server.mjs; do node --check "$file"; done
+ node --test tests/*.test.mjs
++python3 tests/editor-package.py
+ if [ "${1:-}" = "--browser" ]; then
+   for test in offline recovery direct vault intelligence pwa; do python3 "tests/$test.py"; done
+ else
+--- a/package-community.sh
++++ b/package-community.sh
+@@ -21,6 +21,7 @@
+ version=$(node -p "require('./extension.json').version")
+ if command -v vsce >/dev/null 2>&1; then
+   (cd "$out/vsix" && vsce package --no-dependencies --out "$out/4P3X-PreFlight-v$version.vsix")
++  python3 distribution/verify-editor.py "$out/4P3X-PreFlight-v$version.vsix" "$out/vsix"
+ else
+   echo 'Official VSCE unavailable; editor source only.' >&2
+ fi
+--- /dev/null
++++ b/tests/distribution-boundary.test.mjs
+@@ -0,0 +1,33 @@
++// 4P3X PreFlight™ · 4P3X AI™ · Kyzel Kreates™ · MIT
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
++import { tmpdir } from 'node:os';
++import { join } from 'node:path';
++import { execFileSync } from 'node:child_process';
++
++test('editor packaging has an explicit allowlist and stages only public files', () => {
++  const root = mkdtempSync(join(tmpdir(), 'preflight-distribution-'));
++  try {
++    const dest = join(root, 'stage');
++    execFileSync('python3', ['distribution/stage.py', dest]);
++    const editor = join(dest, 'vsix');
++    const metadata = JSON.parse(readFileSync(join(editor, 'package.json')));
++    const payload = ['LICENSE', 'README.md', 'engine.cjs', 'extension.cjs'];
++    assert.deepEqual([...metadata.files].sort(), payload);
++    assert.deepEqual(readdirSync(editor).sort(), [...payload, 'package.json'].sort());
++    for (const file of ['engine.cjs', 'extension.cjs', 'LICENSE']) {
++      assert.deepEqual(readFileSync(join(editor, file)), readFileSync(file));
++    }
++    // A stray staging file must not enter the npm packlist used by VSCE.
++    writeFileSync(join(editor, '.env'), 'FICTIONAL_TEST_ONLY');
++    writeFileSync(join(editor, 'private-notes.txt'), 'FICTIONAL_TEST_ONLY');
++    const [pack] = JSON.parse(execFileSync('npm', [
++      'pack', '--dry-run', '--offline', '--ignore-scripts', '--json',
++    ], { cwd: editor, encoding: 'utf8' }));
++    assert.deepEqual(pack.files.map(({ path }) => path).sort(),
++      [...payload, 'package.json'].sort());
++  } finally {
++    rmSync(root, { recursive: true, force: true });
++  }
++});
+--- /dev/null
++++ b/distribution/verify-editor.py
+@@ -0,0 +1,51 @@
++#!/usr/bin/env python3
++# 4P3X PreFlight™ · 4P3X AI™ · Kyzel Kreates™ · MIT
++"""Fail closed on unexpected VSIX contents before extension-host qualification."""
++import json
++import stat
++from pathlib import Path
++import sys
++from zipfile import ZipFile
++
++def verify(package, stage):
++    """Verify the exact allowlist, integrity and staged executable provenance."""
++    base = {
++        "[Content_Types].xml", "extension.vsixmanifest", "extension/package.json",
++        "extension/engine.cjs", "extension/extension.cjs",
++    }
++    with ZipFile(package) as archive:
++        names = archive.namelist()
++        accepted = [
++            base | {f"extension/{readme}", f"extension/{licence}"}
++            for readme in ("README.md", "readme.md")
++            for licence in ("LICENSE", "LICENSE.txt")
++        ]
++        if len(names) != len(set(names)) or set(names) not in accepted:
++            raise ValueError("Unexpected or duplicate VSIX entries")
++        for entry in archive.infolist():
++            mode = entry.external_attr >> 16
++            if stat.S_IFMT(mode) not in (0, stat.S_IFREG) or entry.is_dir():
++                raise ValueError("Non-regular VSIX entry")
++        if sum(entry.file_size for entry in archive.infolist()) > 2_000_000:
++            raise ValueError("Unexpectedly large VSIX payload")
++        if archive.testzip() is not None:
++            raise ValueError("Corrupt VSIX")
++        for name in ("engine.cjs", "extension.cjs"):
++            if archive.read(f"extension/{name}") != (stage / name).read_bytes():
++                raise ValueError(f"Unverified executable: {name}")
++        licence = next(name for name in names if name.startswith("extension/LICENSE"))
++        if archive.read(licence) != (stage / "LICENSE").read_bytes():
++            raise ValueError("Licence mismatch")
++        metadata = json.loads(archive.read("extension/package.json"))
++        expected = json.loads((stage / "package.json").read_text())
++        for key in ("name", "publisher", "version", "main", "author", "license", "files"):
++            if metadata.get(key) != expected.get(key):
++                raise ValueError(f"Metadata mismatch: {key}")
++        if metadata.get("main") != "./extension.cjs":
++            raise ValueError("Unexpected extension entry point")
++
++if __name__ == "__main__":
++    if len(sys.argv) != 3:
++        raise SystemExit("Usage: verify-editor.py PACKAGE.vsix STAGED_EDITOR_DIR")
++    verify(Path(sys.argv[1]), Path(sys.argv[2]))
++    print("VSIX payload allowlist, CRC, metadata and executable provenance passed")
+--- /dev/null
++++ b/tests/editor-package.py
+@@ -0,0 +1,60 @@
++#!/usr/bin/env python3
++# 4P3X PreFlight™ · 4P3X AI™ · Kyzel Kreates™ · MIT
++"""Exercise validator boundaries using fictional packages, not real editor output."""
++from pathlib import Path
++from tempfile import TemporaryDirectory
++from zipfile import ZipFile, ZipInfo
++import importlib.util
++import json
++import subprocess
++import warnings
++
++ROOT = Path(__file__).resolve().parent.parent
++spec = importlib.util.spec_from_file_location("verify_editor", ROOT / "distribution/verify-editor.py")
++module = importlib.util.module_from_spec(spec)
++spec.loader.exec_module(module)
++with TemporaryDirectory() as temp:
++    root = Path(temp)
++    subprocess.run(["python3", str(ROOT / "distribution/stage.py"), str(root / "stage")], check=True)
++    stage = root / "stage/vsix"
++    candidate = root / "fixture.vsix"
++    entries = {
++        "[Content_Types].xml": b"fictional",
++        "extension.vsixmanifest": b"fictional",
++        "extension/readme.md": (stage / "README.md").read_bytes(),
++        "extension/LICENSE.txt": (stage / "LICENSE").read_bytes(),
++        **{f"extension/{name}": (stage / name).read_bytes()
++           for name in ("engine.cjs", "extension.cjs", "package.json")},
++    }
++    def write(items):
++        with warnings.catch_warnings():
++            warnings.simplefilter("ignore", UserWarning)
++            with ZipFile(candidate, "w") as archive:
++                for name, data in items:
++                    archive.writestr(name, data)
++    write(entries.items())
++    module.verify(candidate, stage)
++    def reject(items):
++        write(items)
++        try:
++            module.verify(candidate, stage)
++        except ValueError:
++            return
++        raise AssertionError("Unsafe archive accepted")
++    reject([*entries.items(), ("extension/.env", b"fictional")])
++    reject([*entries.items(), ("../outside", b"fictional")])
++    reject([*entries.items(), ("extension/engine.cjs", b"duplicate")])
++    reject([(k, v) for k, v in entries.items() if k != "extension/engine.cjs"])
++    reject({**entries, "extension/engine.cjs": b"changed"}.items())
++    metadata = json.loads(entries["extension/package.json"])
++    metadata["version"] = "0.0.0"
++    reject({**entries, "extension/package.json": json.dumps(metadata).encode()}.items())
++    reject([*entries.items(), ("extension/README.md", b"case collision")])
++    reject({**entries, "extension/LICENSE.txt": b"changed"}.items())
++    reject({**entries, "extension/readme.md": b"x" * 2_000_001}.items())
++    link = ZipInfo("extension/engine.cjs")
++    link.create_system = 3
++    link.external_attr = 0o120777 << 16
++    reject([*(item for item in entries.items() if item[0] != "extension/engine.cjs"),
++            (link, entries["extension/engine.cjs"])])
++    print("1 accepted package, 10 rejected unsafe variants; fictional ZIP fixtures only")
