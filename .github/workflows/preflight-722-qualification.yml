@@ -31,6 +31,23 @@ jobs:
         run: |
           python -m pip install playwright==1.62.0
           python -m playwright install --with-deps chromium
+      - name: Adapt only PWA activation test harness for strict CSP
+        working-directory: candidate
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path('tests/pwa.py')
+          source = p.read_text()
+          old = '        page.wait_for_function("navigator.serviceWorker.controller !== null")\n'
+          new = '''        deadline = monotonic() + 30
+                  while not page.evaluate("() => Boolean(navigator.serviceWorker.controller)"):
+                      if monotonic() >= deadline:
+                          raise AssertionError("Service worker did not control the page within 30 seconds")
+                      sleep(0.1)
+          '''
+          assert source.count(old) == 1
+          p.write_text(source.replace('import os\n', 'import os\nfrom time import monotonic, sleep\n').replace(old, new))
+          PY
       - name: Run candidate tests (no live accounts or credentials)
         working-directory: candidate
         run: sh check.sh --browser
