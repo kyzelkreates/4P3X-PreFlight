@@ -1,0 +1,92 @@
+# 4P3X PreFlight™ · 4P3X AI™ · Kyzel Kreates™ · MIT
+name: PreFlight 7.2.2 RC1 editor qualification
+on:
+  push:
+    branches: ['release/v7.2.2-rc.1']
+    paths: ['.github/workflows/preflight-722-editor.yml']
+permissions:
+  contents: read
+jobs:
+  editor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify and build only canonical source
+        run: |
+          set -eu
+          echo '1b1e1366a8e2d05c5933b4d53e0b75dabee63b61cf7126263f4ace5057c999c6  4P3X-PreFlight-v7.2.2-Source.zip' | sha256sum -c -
+          mkdir "$RUNNER_TEMP/candidate"
+          unzip -q 4P3X-PreFlight-v7.2.2-Source.zip -d "$RUNNER_TEMP/candidate"
+          cd "$RUNNER_TEMP/candidate"
+          sh check.sh
+          python3 distribution/stage.py "$RUNNER_TEMP/distribution"
+      - name: Build VSIX using official packaging tool
+        env:
+          VSCE_STORE: file
+        run: |
+          set -eu
+          npm install --prefix "$RUNNER_TEMP/vsce" --ignore-scripts --no-audit --no-fund @vscode/vsce@3.9.2
+          cd "$RUNNER_TEMP/distribution/vsix"
+          "$RUNNER_TEMP/vsce/node_modules/.bin/vsce" package --no-dependencies --out "$RUNNER_TEMP/preflight-7.2.2.vsix"
+          test -s "$RUNNER_TEMP/preflight-7.2.2.vsix"
+          unzip -p "$RUNNER_TEMP/preflight-7.2.2.vsix" extension/engine.cjs | cmp - engine.cjs
+          unzip -p "$RUNNER_TEMP/preflight-7.2.2.vsix" extension/extension.cjs | cmp - extension.cjs
+          sha256sum "$RUNNER_TEMP/preflight-7.2.2.vsix"
+      - name: Install VSIX into disposable VS Code 1.101.0 profile
+        run: |
+          set -eu
+          curl -fsSL --retry 3 https://update.code.visualstudio.com/1.101.0/linux-x64/stable -o "$RUNNER_TEMP/editor.tar.gz"
+          mkdir "$RUNNER_TEMP/editor" "$RUNNER_TEMP/profile" "$RUNNER_TEMP/extensions" "$RUNNER_TEMP/test-extension" "$RUNNER_TEMP/test-workspace"
+          tar -xzf "$RUNNER_TEMP/editor.tar.gz" -C "$RUNNER_TEMP/editor" --strip-components=1
+          mkdir -p "$RUNNER_TEMP/profile/User"
+          printf '%s\n' '{"telemetry.telemetryLevel":"off","update.mode":"none","extensions.autoUpdate":false,"extensions.autoCheckUpdates":false}' > "$RUNNER_TEMP/profile/User/settings.json"
+          "$RUNNER_TEMP/editor/bin/code" --version
+          "$RUNNER_TEMP/editor/bin/code" --user-data-dir "$RUNNER_TEMP/profile" --extensions-dir "$RUNNER_TEMP/extensions" --install-extension "$RUNNER_TEMP/preflight-7.2.2.vsix"
+          "$RUNNER_TEMP/editor/bin/code" --user-data-dir "$RUNNER_TEMP/profile" --extensions-dir "$RUNNER_TEMP/extensions" --list-extensions --show-versions | grep -Fxi 'kyzelkreates.4p3x-preflight-community@7.2.2'
+      - name: Activate and test installed package in real extension host
+        run: |
+          set -eu
+          printf '%s\n' '{"name":"preflight-qualification-harness","publisher":"kyzelkreates","version":"0.0.1","engines":{"vscode":"^1.101.0"},"main":"./test.cjs"}' > "$RUNNER_TEMP/test-extension/package.json"
+          cat > "$RUNNER_TEMP/test-extension/test.cjs" <<'JS'
+          // 4P3X PreFlight™ · 4P3X AI™ · Kyzel Kreates™ · MIT
+          const assert = require('node:assert/strict');
+          const path = require('node:path');
+          const fs = require('node:fs/promises');
+          const v = require('vscode');
+          exports.run = async () => {
+            const root = process.env.RUNNER_TEMP;
+            const installed = v.extensions.getExtension('kyzelkreates.4p3x-preflight-community');
+            assert.ok(installed, 'Installed extension visible');
+            assert.equal(installed.packageJSON.version, '7.2.2');
+            assert.ok(installed.extensionPath.startsWith(path.join(root, 'extensions') + path.sep));
+            await installed.activate();
+            assert.ok(installed.isActive, 'Extension activated');
+            const commands = await v.commands.getCommands(true);
+            for (const name of ['review', 'strict', 'compare', 'recheck', 'preview']) {
+              assert.ok(commands.includes('4p3x-preflight.' + name), 'Registered command: ' + name);
+            }
+            const { inspectZip } = require(path.join(installed.extensionPath, 'extension.cjs'));
+            const uri = (name) => v.Uri.file(path.join(root, 'candidate', 'docs', name));
+            for (const [name, verdict] of [['sample-fixed.zip', 'PASS'], ['sample-broken.zip', 'REVIEW'], ['sample-private.zip', 'REVIEW'], ['sample-manifest.zip', 'REVIEW']]) {
+              const report = await inspectZip(uri(name), true);
+              assert.equal(report.verdict, verdict, name);
+              console.log(name + ': ' + verdict);
+            }
+            await assert.rejects(() => inspectZip(v.Uri.parse('https://example.invalid/file.zip'), true));
+            await assert.rejects(() => inspectZip(uri('does-not-exist.zip'), true));
+            await assert.rejects(() => inspectZip(uri('sample-fixed.zip'), true, null, { freeze: true }));
+            const bad = path.join(root, 'test-workspace', 'malformed.zip');
+            await fs.writeFile(bad, Buffer.alloc(30));
+            await assert.rejects(() => inspectZip(v.Uri.file(bad), true));
+            console.log('Installed editor activation, 5 commands, 4 fixture verdicts, 4 negative input cases passed.');
+            await fs.writeFile(path.join(root, 'editor-qualification-passed'), '7.2.2\n', {flag:'wx'});
+          };
+          JS
+          xvfb-run -a "$RUNNER_TEMP/editor/code" --user-data-dir "$RUNNER_TEMP/profile" --extensions-dir "$RUNNER_TEMP/extensions" --disable-updates --skip-welcome --skip-release-notes --disable-workspace-trust --extensionDevelopmentPath="$RUNNER_TEMP/test-extension" --extensionTestsPath="$RUNNER_TEMP/test-extension/test.cjs" "$RUNNER_TEMP/test-workspace"
+          test "$(cat "$RUNNER_TEMP/editor-qualification-passed")" = '7.2.2'
