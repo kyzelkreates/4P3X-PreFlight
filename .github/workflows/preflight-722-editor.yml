@@ -3,7 +3,7 @@ name: PreFlight 7.2.2 RC1 editor qualification
 on:
   push:
     branches: ['release/v7.2.2-rc.1']
-    paths: ['.github/workflows/preflight-722-editor.yml']
+    paths: ['.github/workflows/preflight-722-editor.yml', '4P3X-PreFlight-7.2.2-Packaging-Hardening.patch', '4P3X-PreFlight-v7.2.2-Source.zip']
 permissions:
   contents: read
 jobs:
@@ -11,19 +11,24 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: '24'
-      - name: Verify and build only canonical source
+          package-manager-cache: false
+      - name: Verify canonical source and apply reviewed packaging changes
         run: |
           set -eu
           echo '1b1e1366a8e2d05c5933b4d53e0b75dabee63b61cf7126263f4ace5057c999c6  4P3X-PreFlight-v7.2.2-Source.zip' | sha256sum -c -
           mkdir "$RUNNER_TEMP/candidate"
           unzip -q 4P3X-PreFlight-v7.2.2-Source.zip -d "$RUNNER_TEMP/candidate"
           cd "$RUNNER_TEMP/candidate"
+          patch_file="$GITHUB_WORKSPACE/4P3X-PreFlight-7.2.2-Packaging-Hardening.patch"
+          echo "52809cb51f76ad523866db009c1095c03a7f3fe2c596bf9ec52bbf7d787f19d3  $patch_file" | sha256sum -c -
+          git apply --check "$patch_file"
+          git apply "$patch_file"
           sh check.sh
           python3 distribution/stage.py "$RUNNER_TEMP/distribution"
       - name: Build VSIX using official packaging tool
@@ -37,6 +42,7 @@ jobs:
           test -s "$RUNNER_TEMP/preflight-7.2.2.vsix"
           unzip -p "$RUNNER_TEMP/preflight-7.2.2.vsix" extension/engine.cjs | cmp - engine.cjs
           unzip -p "$RUNNER_TEMP/preflight-7.2.2.vsix" extension/extension.cjs | cmp - extension.cjs
+          python3 "$RUNNER_TEMP/candidate/distribution/verify-editor.py" "$RUNNER_TEMP/preflight-7.2.2.vsix" "$PWD"
           sha256sum "$RUNNER_TEMP/preflight-7.2.2.vsix"
       - name: Install signed VS Code package into disposable runner
         run: |
