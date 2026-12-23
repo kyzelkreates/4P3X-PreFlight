@@ -98,3 +98,21 @@ jobs:
           JS
           xvfb-run -a /usr/share/code/code --user-data-dir "$RUNNER_TEMP/profile" --extensions-dir "$RUNNER_TEMP/extensions" --disable-updates --skip-welcome --skip-release-notes --disable-workspace-trust --extensionDevelopmentPath="$RUNNER_TEMP/test-extension" --extensionTestsPath="$RUNNER_TEMP/test-extension/test.cjs" "$RUNNER_TEMP/test-workspace"
           test "$(cat "$RUNNER_TEMP/editor-qualification-passed")" = '7.2.2'
+
+      - name: Stage only verified public editor package
+        run: |
+          set -eu
+          test "$(cat "$RUNNER_TEMP/editor-qualification-passed")" = 7.2.2
+          mkdir "$RUNNER_TEMP/public-editor"
+          cp "$RUNNER_TEMP/preflight-7.2.2.vsix" "$RUNNER_TEMP/public-editor/4P3X-PreFlight-v7.2.2.vsix"
+          cd "$RUNNER_TEMP/public-editor"
+          sha256sum 4P3X-PreFlight-v7.2.2.vsix > SHA256SUMS-editor.txt
+          sha256sum -c SHA256SUMS-editor.txt
+      - name: Retain verified public VSIX and checksum
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: preflight-7.2.2-qualified-editor
+          path: ${{ runner.temp }}/public-editor/
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
