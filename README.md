@@ -2,6 +2,9 @@
 
 # 4P3X PreFlight™
 
+**Maintenance and verification:** [Maintenance record](MAINTENANCE.md) · [24 December CI repair and passing checks](https://github.com/kyzelkreates/4P3X-PreFlight/actions/runs/51612340273) · [Live workflow status](https://github.com/kyzelkreates/4P3X-PreFlight/actions).
+
+
 Check a release ZIP before you ship it. Find missing scripts, broken PWA manifests and private files such as debug logs. Run the CLI or open the offline HTML file. Local reviews need no account or upload.
 
 [Latest preview · v7.4.1](https://github.com/kyzelkreates/4P3X-PreFlight/releases/tag/v7.4.1-preview.1) · [Stable · v7.0.3](https://github.com/kyzelkreates/4P3X-PreFlight/releases/latest) · [Try the demo · v7.0.4](https://kyzelkreates.github.io/4P3X-PreFlight/)
