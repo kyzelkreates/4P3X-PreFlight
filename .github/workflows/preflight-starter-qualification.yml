@@ -4,9 +4,11 @@ name: PreFlight starter qualification
 on:
   push:
     branches:
+      - main
       - ci/preflight-starter-v1
     paths:
       - '4P3X-PreFlight-GitHub-Actions-Starter-v1.0.0.zip'
+      - '4P3X-PreFlight-GitHub-Actions-Guide-v1.0.0.md'
       - '.github/workflows/preflight-starter-qualification.yml'
 
 permissions:
@@ -33,5 +35,6 @@ jobs:
           printf '%s  %s\n' 'fd77c648427807685061645105af46be0fe44417c41e5afe739e647e240a5095' "$archive" | sha256sum --check --strict
           target=$(mktemp -d "$RUNNER_TEMP/preflight-starter.XXXXXXXX")
           unzip -q "$archive" -d "$target"
+          cmp -- 4P3X-PreFlight-GitHub-Actions-Guide-v1.0.0.md "$target/README.md"
           cd "$target"
           bash tools/preflight/demo-check.sh
