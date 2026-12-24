@@ -4,23 +4,35 @@
 
 Check a release ZIP before you ship it. Find missing scripts, broken PWA manifests and private files such as debug logs. Run the CLI or open the offline HTML file. Local reviews need no account or upload.
 
-[Try the demo v7.0.4](https://kyzelkreates.github.io/4P3X-PreFlight/) · [Stable v7.0.3](https://github.com/kyzelkreates/4P3X-PreFlight/releases/latest) · [Test v7.2.2 RC1](https://github.com/kyzelkreates/4P3X-PreFlight/releases/tag/v7.2.2-rc.1)
+[Latest preview · v7.3.0](https://github.com/kyzelkreates/4P3X-PreFlight/releases/tag/v7.3.0-preview.1) · [Stable · v7.0.3](https://github.com/kyzelkreates/4P3X-PreFlight/releases/latest) · [Try the demo · v7.0.4](https://kyzelkreates.github.io/4P3X-PreFlight/)
 
 Free and MIT-licensed. Built by **4P3X AI™ / Kyzel Kreates™** with 4P3X Guardian AI™ safeguards.
 
+## Try the new workspace
+
+[Download the offline HTML](https://github.com/kyzelkreates/4P3X-PreFlight/releases/download/v7.3.0-preview.1/4P3X-PreFlight-v7.3.0-Branded-Offline.html) or [get the device test kit](https://github.com/kyzelkreates/4P3X-PreFlight/releases/download/v7.3.0-preview.1/4P3X-PreFlight-v7.3.0-Device-Test.zip). The kit contains the same app and four example ZIPs. Extract the kit once and leave the examples zipped.
+
+Open **Overview → Choose ZIP**, select `sample-broken.zip` and run the review. The new **Strict release** default flags the missing `app.js` reference beside **REVIEW**. Try `sample-fixed.zip` to see **PASS**. A pass covers the selected static checks. Test runtime behaviour separately.
+
+Use the bottom navigation on mobile or the sidebar on desktop. Press Ctrl/⌘ K to find a tool or project. Guardian shows the active permission level. Open Agents for rule-based recommendations or Reports to export the results.
+
+[Installable PWA](https://github.com/kyzelkreates/4P3X-PreFlight/releases/download/v7.3.0-preview.1/4P3X-PreFlight-v7.3.0-PWA.zip) · [Buildable source and tests](https://github.com/kyzelkreates/4P3X-PreFlight/releases/download/v7.3.0-preview.1/4P3X-PreFlight-v7.3.0-Source.zip) · [SHA-256 checksums](https://github.com/kyzelkreates/4P3X-PreFlight/releases/download/v7.3.0-preview.1/SHA256SUMS-v7.3.0-preview.1.txt)
+
+The preview passed 280 local Node tests, 11 packaging cases and Chromium checks at seven viewport sizes. [Tell us in Discussion #16](https://github.com/kyzelkreates/4P3X-PreFlight/discussions/16) whether you could see the verdict and reason together on a real phone. Use the examples and leave out private details.
+
 ## Check a ZIP from the terminal
 
-Download `4p3x-preflight.mjs` from the [RC1 assets](https://github.com/kyzelkreates/4P3X-PreFlight/releases/tag/v7.2.2-rc.1). With Node.js 24 or later, run this command in the folder containing the CLI and your ZIP.
+Download `4p3x-preflight.mjs` from the [v7.3.0 preview assets](https://github.com/kyzelkreates/4P3X-PreFlight/releases/tag/v7.3.0-preview.1). With Node.js 24 or later, run this command in the folder containing the CLI and your ZIP.
 
 ```sh
 node 4p3x-preflight.mjs build.zip --strict --text
 ```
 
-## What’s in v7.2.2 RC1?
+## Previous preview · [v7.2.2 RC1](https://github.com/kyzelkreates/4P3X-PreFlight/releases/tag/v7.2.2-rc.1)
 
 The Developer Command Centre brings findings from ten rule-based reviewers into a checklist. Review flagged files, compare builds and recheck a repaired copy while keeping the original. Online provider actions require a connection and credentials.
 
-[Try the device kit](https://github.com/kyzelkreates/4P3X-PreFlight/releases/download/v7.2.2-rc.1/4P3X-PreFlight-v7.2.2-Device-Test.zip) on a phone or tablet. Extract it, open the HTML file and choose **Offline PWA**. The fixed ZIP should show **PASS**. The missing script, private file and broken manifest samples should each show **REVIEW**. [Tell us what you saw](https://github.com/kyzelkreates/4P3X-PreFlight/discussions/16) with your browser, device and sample name. Please leave out private files and credentials.
+[Try the earlier RC1 device kit](https://github.com/kyzelkreates/4P3X-PreFlight/releases/download/v7.2.2-rc.1/4P3X-PreFlight-v7.2.2-Device-Test.zip) on a phone or tablet. Extract it, open the HTML file and choose **Offline PWA**. The fixed ZIP should show **PASS**. The missing script, private file and broken manifest samples should each show **REVIEW**. [Tell us what you saw](https://github.com/kyzelkreates/4P3X-PreFlight/discussions/16) with your browser, device and sample name. Please leave out private files and credentials.
 
 <details>
 <summary>Source and test results for contributors</summary>
