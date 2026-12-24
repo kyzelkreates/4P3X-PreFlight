@@ -4,31 +4,39 @@
 
 Check a release ZIP before you ship it. Find missing scripts, broken PWA manifests and private files such as debug logs. Run the CLI or open the offline HTML file. Local reviews need no account or upload.
 
-[Latest preview · v7.3.0](https://github.com/kyzelkreates/4P3X-PreFlight/releases/tag/v7.3.0-preview.1) · [Stable · v7.0.3](https://github.com/kyzelkreates/4P3X-PreFlight/releases/latest) · [Try the demo · v7.0.4](https://kyzelkreates.github.io/4P3X-PreFlight/)
+[Latest preview · v7.4.1](https://github.com/kyzelkreates/4P3X-PreFlight/releases/tag/v7.4.1-preview.1) · [Stable · v7.0.3](https://github.com/kyzelkreates/4P3X-PreFlight/releases/latest) · [Try the demo · v7.0.4](https://kyzelkreates.github.io/4P3X-PreFlight/)
 
 Free and MIT-licensed. Built by **4P3X AI™ / Kyzel Kreates™** with 4P3X Guardian AI™ safeguards.
 
-## Try the new workspace
+## Try Obsidian Glass · v7.4.1 preview
 
-[Download the offline HTML](https://github.com/kyzelkreates/4P3X-PreFlight/releases/download/v7.3.0-preview.1/4P3X-PreFlight-v7.3.0-Branded-Offline.html) or [get the device test kit](https://github.com/kyzelkreates/4P3X-PreFlight/releases/download/v7.3.0-preview.1/4P3X-PreFlight-v7.3.0-Device-Test.zip). The kit contains the same app and four example ZIPs. Extract the kit once and leave the examples zipped.
+Which builds need attention? Index your local ZIPs to compare file counts and expanded sizes, then open **Pipeline** to inspect a build. The dashboard ring shows the share of indexed builds passing the default strict checks. Each review has its own verdict. Moving between views never deploys a project.
 
-Open **Overview → Choose ZIP**, select `sample-broken.zip` and run the review. The new **Strict release** default flags the missing `app.js` reference beside **REVIEW**. Try `sample-fixed.zip` to see **PASS**. A pass covers the selected static checks. Test runtime behaviour separately.
+[Download the offline HTML](https://github.com/kyzelkreates/4P3X-PreFlight/releases/download/v7.4.1-preview.1/4P3X-PreFlight-v7.4.1-Branded-Offline.html) or [get the device test kit](https://github.com/kyzelkreates/4P3X-PreFlight/releases/download/v7.4.1-preview.1/4P3X-PreFlight-v7.4.1-Device-Test.zip). The kit contains the same app and four example ZIPs. Extract the kit once and leave the examples zipped.
 
-Use the bottom navigation on mobile or the sidebar on desktop. Press Ctrl/⌘ K to find a tool or project. Guardian shows the active permission level. Open Agents for rule-based recommendations or Reports to export the results.
+Open **Overview → Choose ZIP**, select `sample-broken.zip` and run the review. The **Strict release** profile flags the missing `app.js` reference beside **REVIEW**. Try `sample-fixed.zip` to see **PASS**. A pass covers the selected static checks. Test runtime behaviour separately.
 
-[Installable PWA](https://github.com/kyzelkreates/4P3X-PreFlight/releases/download/v7.3.0-preview.1/4P3X-PreFlight-v7.3.0-PWA.zip) · [Buildable source and tests](https://github.com/kyzelkreates/4P3X-PreFlight/releases/download/v7.3.0-preview.1/4P3X-PreFlight-v7.3.0-Source.zip) · [SHA-256 checksums](https://github.com/kyzelkreates/4P3X-PreFlight/releases/download/v7.3.0-preview.1/SHA256SUMS-v7.3.0-preview.1.txt)
+Choose **Performance** for fewer effects or **High contrast** for clearer text and focus. Hide or reorder panels for the session. Press Ctrl/⌘ K to find a project. Open **Agents** for a prioritised checklist from ten local rule-based reviewers.
 
-The preview passed 280 local Node tests, 11 packaging cases and Chromium checks at seven viewport sizes. [Tell us in Discussion #16](https://github.com/kyzelkreates/4P3X-PreFlight/discussions/16) whether you could see the verdict and reason together on a real phone. Use the examples and leave out private details.
+To install the PWA, serve its extracted folder over HTTPS or localhost and load it once online. Back up your data before switching versions. Online actions require a connection and permissions. The optional DNS lookup sends the hostname to Google Public DNS, which the strict checker flags when reviewing the PWA itself.
+
+[Installable PWA](https://github.com/kyzelkreates/4P3X-PreFlight/releases/download/v7.4.1-preview.1/4P3X-PreFlight-v7.4.1-PWA.zip) · [Buildable source and tests](https://github.com/kyzelkreates/4P3X-PreFlight/releases/download/v7.4.1-preview.1/4P3X-PreFlight-v7.4.1-Source.zip) · [SHA-256 checksums](https://github.com/kyzelkreates/4P3X-PreFlight/releases/download/v7.4.1-preview.1/SHA256SUMS-v7.4.1-preview.1.txt)
+
+The preview passed 288 Node.js tests and Chromium dashboard checks at seven viewport sizes. The offline restart was tested in desktop Chromium. Physical devices and live provider actions still need verification. [Tell us in Discussion #16](https://github.com/kyzelkreates/4P3X-PreFlight/discussions/16) whether you could see the verdict and reason together on a real phone. Use the examples and leave out private details.
 
 ## Check a ZIP from the terminal
 
-Download `4p3x-preflight.mjs` from the [v7.3.0 preview assets](https://github.com/kyzelkreates/4P3X-PreFlight/releases/tag/v7.3.0-preview.1). With Node.js 24 or later, run this command in the folder containing the CLI and your ZIP.
+Download the [standalone v7.4.1 CLI](https://github.com/kyzelkreates/4P3X-PreFlight/releases/download/v7.4.1-preview.1/4p3x-preflight.mjs). With Node.js 24 or later, run this command in the folder containing the CLI and your ZIP.
 
 ```sh
 node 4p3x-preflight.mjs build.zip --strict --text
 ```
 
-## Previous preview · [v7.2.2 RC1](https://github.com/kyzelkreates/4P3X-PreFlight/releases/tag/v7.2.2-rc.1)
+For this preview, use the named **4P3X-PreFlight-v7.4.1-Source.zip** for source, tests and the dashboard guide. The main branch also contains earlier tools and the separate public demo.
+
+[Previous workspace preview · v7.3.0](https://github.com/kyzelkreates/4P3X-PreFlight/releases/tag/v7.3.0-preview.1)
+
+## Earlier preview · [v7.2.2 RC1](https://github.com/kyzelkreates/4P3X-PreFlight/releases/tag/v7.2.2-rc.1)
 
 The Developer Command Centre brings findings from ten rule-based reviewers into a checklist. Review flagged files, compare builds and recheck a repaired copy while keeping the original. Online provider actions require a connection and credentials.
 
@@ -45,11 +53,11 @@ Physical device testing, installed PWA restart and live provider checks remain o
 
 </details>
 
-## Get started in five minutes
+## Try the separate v7.0.4 demo
 
 1. Open the [interactive demo](https://kyzelkreates.github.io/4P3X-PreFlight/) and select **Missing script**. The result shows REVIEW because the page needs `app.js`.
 2. Choose **Repaired** to see a passing sample. Save the ZIP and diagnostic to compare them locally.
-3. To try your own ZIP, download the [offline HTML](https://github.com/kyzelkreates/4P3X-PreFlight/releases/latest). Open it locally, choose a candidate, then run the review. Keep private reports on your device.
+3. To try your own ZIP, download the [stable offline HTML](https://github.com/kyzelkreates/4P3X-PreFlight/releases/latest). Open it locally, choose a candidate, then run the review. Keep private reports on your device.
 4. Inspect each finding before making a copy. A pass covers only the selected static checks. Test the build on your target device too.
 
 | Before • missing script | After • complete sample |
@@ -65,6 +73,8 @@ Physical device testing, installed PWA restart and live provider checks remain o
 
 ## Compatibility and release history
 
+This table covers earlier releases as well. See the preview notes above for v7.4.1 coverage.
+
 | Route | Coverage |
 | --- | --- |
 | Offline HTML and PWA | Chromium keyboard, repair and offline reload checks |
@@ -73,7 +83,7 @@ Physical device testing, installed PWA restart and live provider checks remain o
 | Desktop VS Code | Packaged checker tests and a Linux installation job. Manual editor use needs confirmation |
 | Safari, Firefox and assistive technology | Independent testing welcome |
 
-[Release history](CHANGELOG.md) · [Test runs](https://github.com/kyzelkreates/4P3X-PreFlight/actions) · [Roadmap](ROADMAP.md)
+[Release history](https://github.com/kyzelkreates/4P3X-PreFlight/releases) · [Earlier changelog](CHANGELOG.md) · [Test runs](https://github.com/kyzelkreates/4P3X-PreFlight/actions) · [Roadmap](ROADMAP.md)
 
 ## Contributors
 
