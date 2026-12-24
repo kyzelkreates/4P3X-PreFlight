@@ -1,4 +1,4 @@
-# 4P3X PreFlight™ · 4PEX AI™ · Kyzel Kreates™ · MIT
+# 4P3X PreFlight™ · 4P3X AI™ · Kyzel Kreates™ · MIT
 import threading, functools, http.server, os, pathlib, tempfile, zipfile, json, hashlib, base64
 from playwright.sync_api import sync_playwright, expect
 
@@ -97,11 +97,12 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
 
     phrase = "mock secure passphrase"
 
-    def execute():
+    def execute(expected_notice):
         fill("proof", phrase)
         fill("answer", l("challenge").inner_text().split(" within")[0][5:])
         click("execute")
-        expect(l("notice")).to_contain_text("accepted")
+        expect(l("notice")).to_have_text(expected_notice)
+        expect(l("refresh")).to_be_enabled()
 
     click("ask3")
     fill("query3", "show failed deployments")
@@ -186,8 +187,8 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
     page.locator("article input").first.check()
     click("open3")
     click("ship3")
-    execute()
-    assert len(writes) == 1 and writes[0][0].endswith("/sites/abc/deploys")
+    execute("Request accepted · Upload · Netlify · Netlify · sandbox · abc. Refresh to verify completion.")
+    assert writes == [("https://api.netlify.com/api/v1/sites/abc/deploys", "POST")], writes
     click("vbutton")
     l("vsaved").get_by_text("Manage", exact=True).first.click()
     expect(l("notice")).to_contain_text("GitHub")
@@ -200,16 +201,42 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
     click("back")
     l("act").select_option("Delete")
     click("plan")
-    execute()
-    assert writes[-1][1] == "DELETE"
+    execute("Request accepted · Delete · GitHub · GitHub · lab/r1 · 1. Refresh to verify completion.")
+    assert writes == [
+        ("https://api.netlify.com/api/v1/sites/abc/deploys", "POST"),
+        ("https://api.github.com/repos/lab/r1", "DELETE"),
+    ], writes
     click("refresh")
     expect(page.locator("article input")).to_have_count(2)
     for x in page.locator("article input").all():
         x.check()
+    # Keep the first acceptance visible while the next inventory check is pending.
+    # This simulates latency between two mocked writes without contacting providers.
+    page.evaluate("""() => {
+        const fetchMocked = window.fetch.bind(window);
+        let firstArchiveSent = false;
+        window.fetch = async (url, options) => {
+            const address = new URL(url, location.href);
+            if (address.origin === 'https://api.github.com' &&
+                address.pathname === '/repos/lab/r1' && options?.method === 'PATCH') {
+                firstArchiveSent = true;
+            } else if (firstArchiveSent && address.origin === 'https://api.github.com' &&
+                       address.pathname === '/user/repos' && options?.method === 'GET') {
+                firstArchiveSent = false;
+                await new Promise(resolve => setTimeout(resolve, 1000));
+            }
+            return fetchMocked(url, options);
+        };
+    }""")
     l("act").select_option("Archive")
     click("plan")
-    execute()
-    assert [m for _, m in writes] == ["POST", "DELETE", "PATCH", "PATCH"]
+    execute("2 of 2 requests accepted. Check activity before retrying.")
+    assert writes == [
+        ("https://api.netlify.com/api/v1/sites/abc/deploys", "POST"),
+        ("https://api.github.com/repos/lab/r1", "DELETE"),
+        ("https://api.github.com/repos/lab/r1", "PATCH"),
+        ("https://api.github.com/repos/lab/r2", "PATCH"),
+    ], writes
     click("panic")
     expect(l("mode")).to_have_text("Empty")
     expect(l("level")).to_have_value("Restricted")
