@@ -1,0 +1,144 @@
+# 4P3X PreFlight™ · 4P3X AI™ · Kyzel Kreates™ · MIT
+name: PreFlight 7.5.0 integration qualification
+on:
+  push:
+    branches: [qualification/v7.5.0-integration]
+    paths:
+      - preflight-750-integration.patch
+      - .github/workflows/preflight-750-integration.yml
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify the patch and prepare the exact candidate in this runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=0687778af0d7c25752aa295e1a752fb8e1d2118c
+          git merge-base --is-ancestor "$base" HEAD
+          test "$(git diff --name-only "$base" HEAD | LC_ALL=C sort)" = "$(printf '%s\n' .github/workflows/preflight-750-integration.yml preflight-750-integration.patch)"
+          printf '%s  %s\n' a1a248643d43feee85af6237d561187353b6bf1eb3ec9ebbf964cb0c0c82ff65 preflight-750-integration.patch | sha256sum -c -
+          cp preflight-750-integration.patch "$RUNNER_TEMP/candidate.patch"
+          git switch --detach "$base"
+          git apply --check --index "$RUNNER_TEMP/candidate.patch"
+          git apply --index "$RUNNER_TEMP/candidate.patch"
+          git diff --cached --check
+          test "$(git write-tree)" = "f930db8aa14028c2a266186d9d4b2fc43e520278"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Check maintained JavaScript, styles, HTML and metadata
+        run: |
+          git ls-files -z -- '*.mjs' '*.cjs' '*.js' '*.css' '*.html' '*.json' \
+            ':!legacy/**' ':!docs/**' ':!4P3X*' ':!RepoCleaner*' ':!demo.*' \
+            ':!engine.cjs' ':!4p3x-preflight.mjs' ':!repocleaner.mjs' |
+            xargs -0 npm exec --yes --ignore-scripts --package=prettier@3.5.3 -- prettier --check
+      - name: Prepare Chromium
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Qualify maintained source and root compatibility
+        run: sh check.sh --browser
+      - name: Rebuild versioned source archive
+        working-directory: source/v7.5.0
+        run: |
+          python build-source.py
+          sha256sum 4p3x-preflight.mjs 4P3X-PreFlight-v7.5.0-*.zip *Offline.html
+      - name: Complete fixture
+        id: complete
+        uses: ./
+        with:
+          candidate: source/v7.5.0/docs/sample-fixed.zip
+          strict: 'true'
+      - name: Missing script fixture
+        id: missing
+        continue-on-error: true
+        uses: ./
+        with:
+          candidate: source/v7.5.0/docs/sample-broken.zip
+          strict: 'true'
+      - name: Privacy fixture
+        id: privacy
+        continue-on-error: true
+        uses: ./
+        with:
+          candidate: source/v7.5.0/docs/sample-private.zip
+          strict: 'true'
+      - name: Broken manifest fixture
+        id: manifest
+        continue-on-error: true
+        uses: ./
+        with:
+          candidate: source/v7.5.0/docs/sample-manifest.zip
+          strict: 'true'
+      - name: Assert expected outcomes and verdicts
+        if: always()
+        env:
+          COMPLETE: ${{ steps.complete.outputs.verdict }}
+          MISSING: ${{ steps.missing.outputs.verdict }}
+          PRIVACY: ${{ steps.privacy.outputs.verdict }}
+          MANIFEST: ${{ steps.manifest.outputs.verdict }}
+          COMPLETE_OUTCOME: ${{ steps.complete.outcome }}
+          MISSING_OUTCOME: ${{ steps.missing.outcome }}
+          PRIVACY_OUTCOME: ${{ steps.privacy.outcome }}
+          MANIFEST_OUTCOME: ${{ steps.manifest.outcome }}
+        run: |
+          set -eu
+          test "$COMPLETE" = PASS
+          test "$COMPLETE_OUTCOME" = success
+          for value in "$MISSING" "$PRIVACY" "$MANIFEST"; do test "$value" = REVIEW; done
+          for value in "$MISSING_OUTCOME" "$PRIVACY_OUTCOME" "$MANIFEST_OUTCOME"; do test "$value" = failure; done
+  editor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify the patch and prepare the exact candidate in this runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=0687778af0d7c25752aa295e1a752fb8e1d2118c
+          git merge-base --is-ancestor "$base" HEAD
+          test "$(git diff --name-only "$base" HEAD | LC_ALL=C sort)" = "$(printf '%s\n' .github/workflows/preflight-750-integration.yml preflight-750-integration.patch)"
+          printf '%s  %s\n' a1a248643d43feee85af6237d561187353b6bf1eb3ec9ebbf964cb0c0c82ff65 preflight-750-integration.patch | sha256sum -c -
+          cp preflight-750-integration.patch "$RUNNER_TEMP/candidate.patch"
+          git switch --detach "$base"
+          git apply --check --index "$RUNNER_TEMP/candidate.patch"
+          git apply --index "$RUNNER_TEMP/candidate.patch"
+          git diff --cached --check
+          test "$(git write-tree)" = "f930db8aa14028c2a266186d9d4b2fc43e520278"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Build, verify and install local editor package
+        run: |
+          npm install --global @vscode/vsce@4.1.1
+          sh package-community.sh "$RUNNER_TEMP/preflight-packages"
+          version=$(node -p "require('./extension.json').version")
+          test -f "$RUNNER_TEMP/preflight-packages/4P3X-PreFlight-v$version.vsix"
+          curl -fsSL --retry 3 https://update.code.visualstudio.com/1.101.0/linux-x64/stable -o "$RUNNER_TEMP/editor.tar.gz"
+          mkdir "$RUNNER_TEMP/editor"
+          tar -xzf "$RUNNER_TEMP/editor.tar.gz" -C "$RUNNER_TEMP/editor" --strip-components=1
+          editor="$RUNNER_TEMP/editor/bin/code"
+          profile=(--user-data-dir "$RUNNER_TEMP/profile" --extensions-dir "$RUNNER_TEMP/extensions")
+          "$editor" "${profile[@]}" --install-extension "$RUNNER_TEMP/preflight-packages/4P3X-PreFlight-v$version.vsix" --force
+          "$editor" "${profile[@]}" --list-extensions --show-versions | grep -Fxi "kyzelkreates.4p3x-preflight-community@$version"
+          node tests/installed-editor.cjs "$RUNNER_TEMP/extensions/kyzelkreates.4p3x-preflight-community-$version" source/v7.5.0/docs
