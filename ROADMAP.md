@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | Next | Keyboard walkthrough for the demo | A new visitor can run all four checks without a mouse and save a report. |
 | Next | More dependency comparison fixtures | Reordering keys passes. Changing a version triggers review when declarations are frozen. |
+| Next | Verify installed-app data persistence and clear stale audit results on a real laptop | Dummy data survives an offline reopen; changing from a PASS sample to a REVIEW sample does not carry the old verdict across. |
 | Explore | Easier CI annotations | The check can explain each rule without revealing a file name or source line. |
 | Explore | Additional editor support | The editor and CLI agree on all four public samples. |
 
