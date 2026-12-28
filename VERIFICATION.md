@@ -2,6 +2,10 @@
 
 18 December 2026 · 4P3X AI™ · Kyzel Kreates™
 
+## Later device evidence
+
+See the [Acer offline qualification](MAINTENANCE.md#acer-offline-qualification) for the v7.5.0 R2 candidate and the [repeatable offline checklist](TEST-GUIDE.md#offline-qualification-checklist). The results below apply to v4.3.0 only.
+
 ## Result
 
 116 Node tests passed. Chromium checks passed for the browser, vault, direct actions, studio, release review and isolated demo. The demo ran at widths of 360 and 1280 pixels.
