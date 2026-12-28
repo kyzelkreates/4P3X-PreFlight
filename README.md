@@ -27,6 +27,12 @@ To install the PWA, serve its extracted folder over HTTPS or localhost and load 
 
 The preview passed 288 Node.js tests and Chromium dashboard checks at seven viewport sizes. The offline restart was tested in desktop Chromium. Physical devices and live provider actions still need verification. [Tell us in Discussion #16](https://github.com/kyzelkreates/4P3X-PreFlight/discussions/16) whether you could see the verdict and reason together on a real phone. Use the examples and leave out private details.
 
+## Acer offline qualification: v7.5.0 R2 candidate
+
+On 28 December 2026, the maintainer confirmed real-device checks on a Windows 11 Acer laptop using Chrome. The standalone HTML reopened offline, with the fixed sample reporting **PASS**. The installed app also reopened offline after the local setup server was stopped: **Fixed → PASS; Broken, Manifest and Private → REVIEW**.
+
+This is evidence for the tested R2 candidate, not a new release or proof of independent adoption. The public preview, stable release and demo above are unchanged. See the [maintenance entry](MAINTENANCE.md#acer-offline-qualification) and [test guide](TEST-GUIDE.md#offline-qualification-checklist).
+
 ## Check a ZIP from the terminal
 
 Download the [standalone v7.4.1 CLI](https://github.com/kyzelkreates/4P3X-PreFlight/releases/download/v7.4.1-preview.1/4p3x-preflight.mjs). With Node.js 24 or later, run this command in the folder containing the CLI and your ZIP.

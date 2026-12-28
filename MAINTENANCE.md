@@ -4,6 +4,15 @@ Maintained by **4P3X AI™ / Kyzel Kreates™**. This record links shipped chang
 
 [Live CI status](https://github.com/kyzelkreates/4P3X-PreFlight/actions) · [Release history](https://github.com/kyzelkreates/4P3X-PreFlight/releases) · [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/kyzelkreates/4P3X-PreFlight/issues) · [Contributing](CONTRIBUTING.md)
 
+## Acer offline qualification
+
+**28 December 2026 · v7.5.0 R2 candidate**
+
+- **Build and device:** Windows 11 Acer laptop with Chrome. Maintainer-observed results, not third-party or multi-device validation.
+- **Standalone HTML:** Opened and reopened offline. Fixed reported **PASS** on both runs; Broken, Manifest and Private each reported the expected **REVIEW** in the standalone session.
+- **Installed web app:** Installed from a local-only origin in a separate, unsigned-in browser profile. After that origin stopped and the laptop was disconnected, the app reopened and all four sample verdicts matched: one **PASS**, three **REVIEW**.
+- **Still open:** Saved-data persistence across app restarts, clearing stale verdicts when switching ZIPs, physical phone/tablet runs, and separate editor, CLI and live-provider checks on this candidate. No release, binary, tag or public demo was changed.
+
 ## 24 December 2026 — regression test repaired
 
 - **Problem:** Main-branch CI [run #16](https://github.com/kyzelkreates/4P3X-PreFlight/actions/runs/51609826062) failed in a browser smoke test. The bulk archive test could assert the request list before the second mocked request completed.

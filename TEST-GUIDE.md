@@ -1,6 +1,19 @@
 # 4P3X PreFlight™ 5.1.0 | Kyzel Kreates™
 Open-source beta • 18 December 2026
 
+## Offline qualification checklist
+
+Use the sample ZIPs from the exact build under test. Keep them zipped. Use a disposable, unsigned-in browser profile and synthetic data only. Do not enter provider keys, upload files or deploy anything.
+
+1. **Standalone HTML:** Disconnect the device, open the downloaded local HTML, choose **Release lab → Strict**, and review the samples. Close the window and reopen the local file while still disconnected.
+2. **Installed app:** Install the intended PWA from a trusted origin, such as a loopback-only server on the laptop. Close the app and setup tabs, stop the local server if used, disconnect, and launch the installed app from its shortcut, not from the old tab. Review the samples again.
+3. **Expected:** Fixed → **PASS**. Broken, Manifest and Private → **REVIEW**. After changing the input, check separately that the old verdict is not shown for the new archive.
+4. Report the build, browser and actual outcomes. Treat saved-data persistence as a separate test: use dummy data only and confirm it survives a close and reopen. Use a new record for another device or build.
+
+The [28 December Acer maintenance entry](MAINTENANCE.md#acer-offline-qualification) records a completed R2 laptop run. It does not qualify earlier releases or cover phone/tablet, CLI, editor, or live-provider actions.
+
+## Earlier 5.1.0 guide
+
 ## First five minutes
 Open the HTML in its own browser tab. For installation serve the contents of the PWA ZIP over HTTPS on a dedicated trusted origin. Reopen once for offline use. Never enter real keys on a shared or untrusted origin. Browser code is inspectable. Use local sample data first. MIT licensed.
 
