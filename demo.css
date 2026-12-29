@@ -96,6 +96,17 @@ b {
 b.warn {
   color: #ffc27e;
 }
+.result-line {
+  margin: 0;
+  color: #c0d0df;
+}
+.result-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #98f3d1;
+}
 #stats {
   margin: 18px 0;
 }
@@ -138,8 +149,23 @@ section button {
 #summary:empty {
   display: none;
 }
+.howto {
+  margin: 10px 0 0;
+  padding: 12px 14px;
+  border: 1px solid #365161;
+  border-radius: 10px;
+  background: #10202c;
+  color: #d7e7f2;
+}
+.howto strong {
+  font-size: 15px;
+  color: #eef7fa;
+}
 section {
   overflow-wrap: anywhere;
+}
+section, section * {
+  min-width: 0;
 }
 @media (max-width: 600px), (max-height: 720px) {
   header { padding: 10px 0; }
