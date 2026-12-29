@@ -1183,6 +1183,14 @@ const jsonBlob = (obj) => new Blob([JSON.stringify(obj, null, 2)], { type: 'appl
 const requireCondition = (ok, msg) => {
   if (!ok) throw Error(msg);
 };
+function friendlyZipError(e) {
+  const msg = e && e.message ? e.message : '';
+  if (/too large|limit|MB|expanded|entries|Desktop expansion/i.test(msg))
+    return 'This ZIP is too large for this check. Try a smaller ZIP, or turn on desktop mode for larger files.';
+  if (/ZIP|zip|Damaged|Invalid|Encrypted|Inconsistent|Duplicate|Overlapping|Incomplete|directory|Unsupported|conflicts/i.test(msg))
+    return 'This ZIP file could not be read. Export the ZIP again, then try uploading the new file.';
+  return null;
+}
 function bindStudioAction(id, fn) {
   $(id).onclick = async () => {
     if (busy || working) return;
@@ -1195,7 +1203,7 @@ function bindStudioAction(id, fn) {
       if (n === epoch) $('result3').textContent = msg || '';
     } catch (e) {
       if (n === epoch) {
-        const msg = e.message || 'Check input.';
+        const msg = friendlyZipError(e) || e.message || 'Check input.';
         $('result3').textContent = msg;
         note(msg);
         if (!studio) window.scrollTo(0, 0);

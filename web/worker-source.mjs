@@ -1135,9 +1135,12 @@ export const workerCode5 = [
   "    });",
   "  } catch (e) {",
   "    saved5 = null;",
-  "    postMessage({",
-  "      error: e.message === 'Select a baseline for comparison rules.' ? e.message : 'Cannot review this ZIP. Check format, file limits and policy. The original is unchanged.'",
-  "    });",
+  "    const msg = e && e.message ? e.message : '';",
+  "    let error = 'Cannot review this ZIP. Check format, file limits and policy. The original is unchanged.';",
+  "    if (msg === 'Select a baseline for comparison rules.') error = msg;",
+  "    else if (/too large|limit|MB|expanded|entries|Desktop expansion/i.test(msg)) error = 'This ZIP is too large for this check. Try a smaller ZIP, or turn on desktop mode for larger files.';",
+  "    else if (/ZIP|zip|Damaged|Invalid|Encrypted|Inconsistent|Duplicate|Overlapping|Incomplete|directory|Unsupported|conflicts/i.test(msg)) error = 'This ZIP file could not be read. Export the ZIP again, then try uploading the new file.';",
+  "    postMessage({ error });",
   "  }",
   "};"
 ].join('\n');
