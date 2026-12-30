@@ -11,6 +11,16 @@ Check a release ZIP before you ship it. Find missing scripts, broken PWA manifes
 
 Free and MIT-licensed. Built by **4P3X AI™ / Kyzel Kreates™** with 4P3X Guardian AI™ safeguards.
 
+## Your first check
+
+1. [Open the demo](https://kyzelkreates.github.io/4P3X-PreFlight/) and choose **Missing script**. Look for **REVIEW** and the missing `app.js`.
+2. Choose **Repaired**. The same static checks should now show **PASS**. Test the actual app separately.
+3. For your own build, [download the stable offline HTML v7.0.3](https://github.com/kyzelkreates/4P3X-PreFlight/releases/download/v7.0.3/4P3X-PreFlight-v7.0.3-Branded-Offline.html) from the [release](https://github.com/kyzelkreates/4P3X-PreFlight/releases/tag/v7.0.3). Save the file, open it locally and select a copy of the ZIP. Keep real projects and reports private.
+
+The browser demo uses built-in examples. The preview below is a separate download.
+
+[Try all four samples](#can-you-predict-all-four-verdicts) · [Watch the 19-second CLI example](docs/PreFlight-CLI-19s.mp4) · [Run the six-file exercise](docs/first-release-check.md)
+
 ## Try Obsidian Glass · v7.4.1 preview
 
 Which builds need attention? Index your local ZIPs to compare file counts and expanded sizes, then open **Pipeline** to inspect a build. The dashboard ring shows the share of indexed builds passing the default strict checks. Each review has its own verdict. Moving between views never deploys a project.
@@ -62,12 +72,15 @@ Physical device testing, installed PWA restart and live provider checks remain o
 
 </details>
 
-## Try the separate v7.0.4 demo
+<a id="try-the-separate-v704-demo"></a>
 
-1. Open the [interactive demo](https://kyzelkreates.github.io/4P3X-PreFlight/) and select **Missing script**. The result shows REVIEW because the page needs `app.js`.
-2. Choose **Repaired** to see a passing sample. Save the ZIP and diagnostic to compare them locally.
-3. To try your own ZIP, download the [stable offline HTML](https://github.com/kyzelkreates/4P3X-PreFlight/releases/latest). Open it locally, choose a candidate, then run the review. Keep private reports on your device.
-4. Inspect each finding before making a copy. A pass covers only the selected static checks. Test the build on your target device too.
+## Can you predict all four verdicts?
+
+Try the [v7.0.4 interactive demo](https://kyzelkreates.github.io/4P3X-PreFlight/) with **Missing script**, **Private sidecar**, **Broken manifest** and **Repaired**. Predict the verdict for each sample. Save a sample ZIP and diagnostic to compare them locally. Check the findings before changing a real build.
+
+Could you reach all four examples with the keyboard? [Share a short answer](https://github.com/kyzelkreates/4P3X-PreFlight/discussions/16) using the sample names only. Keep logs, screenshots and private paths off the thread.
+
+[Open the QR card for the four samples](docs/PreFlight-demo.png)
 
 | Before • missing script | After • complete sample |
 | --- | --- |
