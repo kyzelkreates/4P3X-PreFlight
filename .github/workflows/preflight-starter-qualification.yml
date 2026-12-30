@@ -1,0 +1,40 @@
+# 4P3X PreFlight™ · 4P3X AI™ · Kyzel Kreates™ · MIT
+name: PreFlight starter qualification
+
+on:
+  push:
+    branches:
+      - main
+      - ci/preflight-starter-v1
+    paths:
+      - '4P3X-PreFlight-GitHub-Actions-Starter-v1.0.0.zip'
+      - '4P3X-PreFlight-GitHub-Actions-Guide-v1.0.0.md'
+      - '.github/workflows/preflight-starter-qualification.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  qualify-starter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the qualification branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify and test the published starter
+        shell: bash
+        run: |
+          archive=4P3X-PreFlight-GitHub-Actions-Starter-v1.0.0.zip
+          printf '%s  %s\n' 'fd77c648427807685061645105af46be0fe44417c41e5afe739e647e240a5095' "$archive" | sha256sum --check --strict
+          target=$(mktemp -d "$RUNNER_TEMP/preflight-starter.XXXXXXXX")
+          unzip -q "$archive" -d "$target"
+          cmp -- 4P3X-PreFlight-GitHub-Actions-Guide-v1.0.0.md "$target/README.md"
+          cd "$target"
+          bash tools/preflight/demo-check.sh
