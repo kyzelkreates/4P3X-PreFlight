@@ -127,3 +127,17 @@ Open the supplied HTML, choose a ZIP and run a review. The review lab runs separ
 ## Moving from RepoCleaner v4.2
 
 4P3X PreFlight™ is the new name for RepoCleaner. This is the same free project. Update workflow references to a reviewed commit, bookmarks to the demo above and CLI scripts to `4p3x-preflight`. The npm package retains the `repocleaner` alias. Remove the previous global package before installing if its alias conflicts. The standalone legacy filename remains in the repository. Use the full command to avoid unrelated preflight tools.
+
+
+## Studio and business enquiries
+
+**Kyzel Kreates™ | 4P3X AI™**
+
+- Studio: [kyzelkreates.co.uk](https://kyzelkreates.co.uk)
+- AI & research: [4p3x.uk](https://4p3x.uk)
+- Games: [4p3xverse.co.uk](https://4p3xverse.co.uk)
+- SafeSpark: [4p3xsafespark.co.uk](https://4p3xsafespark.co.uk)
+- Business email: [contact@kyzelkreates.co.uk](mailto:contact@kyzelkreates.co.uk)
+- Mobile: +44 7513 621668
+
+For project bugs and technical feedback, please use the repository's existing issue or discussion channels. Do not include private files or credentials in public reports.
