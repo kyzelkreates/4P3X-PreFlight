@@ -148,3 +148,5 @@ For project bugs and technical feedback, please use the repository's existing is
 Looking for a small offline project to build and test? Try a five-minute exercise and tell us what broke.
 
 [4P3X Bridge™](https://github.com/kyzelkreates/4P3X-Bridge/issues/1) · [4P3X IntentBench™](https://github.com/kyzelkreates/4P3X-IntentBench/issues/1) · [4P3X IntentCore™](https://github.com/kyzelkreates/4P3X-IntentCore/issues/1)
+
+[Try ChemQuest™ Community Edition](https://kyzelkreates.github.io/4P3X-ChemQuest/) · Explore an offline HTML project with 30 chemistry lessons and browser regression tests. [Help test the beta](https://github.com/kyzelkreates/4P3X-ChemQuest#help-test-the-beta).
