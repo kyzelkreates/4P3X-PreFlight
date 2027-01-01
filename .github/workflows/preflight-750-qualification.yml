@@ -1,0 +1,41 @@
+# 4P3X PreFlight™ · 4P3X AI™ · Kyzel Kreates™ · MIT
+name: PreFlight v7.5.0 candidate qualification
+on:
+  push:
+    branches:
+      - release/v7.5.0-community-qualification
+    paths:
+      - '4P3X-PreFlight-v7.5.0-*'
+      - 'qualify-preflight-750.py'
+      - '.github/workflows/preflight-750-qualification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Verify and extract exact source candidate
+        run: python qualify-preflight-750.py prepare
+      - name: Prepare Chromium
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Run full candidate qualification
+        working-directory: _preflight_750_qualification
+        run: sh check.sh --browser
+      - name: Rebuild source and compare artefacts
+        run: |
+          (cd _preflight_750_qualification && python build-source.py)
+          python qualify-preflight-750.py compare
