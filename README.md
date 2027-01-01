@@ -141,3 +141,10 @@ Open the supplied HTML, choose a ZIP and run a review. The review lab runs separ
 - Mobile: +44 7513 621668
 
 For project bugs and technical feedback, please use the repository's existing issue or discussion channels. Do not include private files or credentials in public reports.
+
+
+## More from Kyzel Kreates™
+
+Looking for a small offline project to build and test? Try a five-minute exercise and tell us what broke.
+
+[4P3X Bridge™](https://github.com/kyzelkreates/4P3X-Bridge/issues/1) · [4P3X IntentBench™](https://github.com/kyzelkreates/4P3X-IntentBench/issues/1) · [4P3X IntentCore™](https://github.com/kyzelkreates/4P3X-IntentCore/issues/1)
